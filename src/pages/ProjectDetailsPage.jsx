@@ -21,7 +21,7 @@ const isRaster = (/** @type {string | undefined} */ src) =>
  * SEO: one `<Seo>` with the project's title, summary and cover, plus
  * CreativeWork (SoftwareSourceCode when the repository is public) and
  * BreadcrumbList JSON-LD. Every project comes from the API and is real work:
- * indexable, and listed in the sitemap with its `completed_at` as lastmod.
+ * indexable, and listed in the sitemap with its `updated_at` (or `completed_at`) as lastmod.
  */
 export default function ProjectDetailsPage() {
   const { slug } = useParams();

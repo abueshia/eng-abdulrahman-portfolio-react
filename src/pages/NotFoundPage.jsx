@@ -26,7 +26,7 @@ export default function NotFoundPage() {
           {'\n'}
           {'{ "success": false, "data": null }'}
         </pre>
-        <h1 className="font-display text-display-lg font-bold tracking-tight">
+        <h1 className="font-display text-display-lg font-semibold tracking-tight text-balance">
           <span className="text-ember">{t('notFound.code')}</span> {t('notFound.title')}
         </h1>
         <p className="text-lg text-ink-muted">{t('notFound.description')}</p>

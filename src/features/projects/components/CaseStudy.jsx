@@ -6,6 +6,7 @@ import '@/i18n/work';
 import { SectionFx } from '@/components/layout/SectionFx';
 import { LineIcon } from '@/components/ui/LineIcon';
 import { LocalizedLink } from '@/components/ui/LocalizedLink';
+import { MediaFrame } from '@/components/ui/MediaFrame';
 import { paths } from '@/config/routes';
 import { ArchitectureDiagram } from './ArchitectureDiagram';
 import { Gallery } from './Gallery';
@@ -46,12 +47,17 @@ function Paragraphs({ items, className }) {
 }
 
 /**
- * The case study, read like the record it is: the cover becomes the page's
- * header (it is the View Transition target from the case file), then the
- * request (problem) and the response (solution), the architecture drawn from
- * the data with its decisions, technologies, challenges (as resolved
- * incidents), descriptive metrics, the gallery, links, related case files and
- * a giant "Next case →".
+ * The case study, read like the record it is:
+ *
+ * - The header: two columns on desktop (title, summary and facts beside the
+ *   cover in the shared `MediaFrame`, at most ~960px wide), one column on
+ *   phones. The cover frame is the View Transition target from the case file.
+ * - Then the request (problem) and the response (solution, results), the
+ *   architecture drawn from the data, technologies, challenges (resolved
+ *   incidents), descriptive metrics, the gallery (main image + thumbnails),
+ *   links, related projects and the next project.
+ * - Only what the API returned is drawn: a block (or a part of one) without
+ *   data is left out, never shown empty.
  *
  * Everything is prerendered text; the director adds the scroll scenes.
  * @param {{
@@ -64,97 +70,108 @@ export function CaseStudy({ project, next }) {
   const metrics = project.metrics ?? [];
   const related = project.related_projects ?? [];
   const hasLinks = Boolean(project.live_url || project.github_url);
+  const hasProblem = project.problem.length > 0;
+  const hasResponse = project.solution.length > 0 || project.results.length > 0;
+  const facts = [
+    ['role', project.role],
+    ['type', project.type_label],
+    ['year', project.year],
+    ['duration', project.duration],
+    ['client', project.client],
+  ].filter(([, value]) => value);
 
   return (
     <article id="case-study" className="cs" aria-labelledby="case-title">
       <header className="cs__head container-fluid">
-        <nav aria-label={t('caseStudy.breadcrumb')}>
-          <ol className="cs__crumbs">
-            <li>
-              <LocalizedLink to={paths.home()}>{t('caseStudy.home')}</LocalizedLink>
-            </li>
-            <li>
-              <LocalizedLink to={paths.allProjects()}>{t('caseStudy.work')}</LocalizedLink>
-            </li>
-            <li aria-current="page">{project.title}</li>
-          </ol>
-        </nav>
-        <p className="cs__request" dir="ltr">
-          <span className="cs__verb">GET</span> /projects/{project.slug}{' '}
-          <span className="cs__ok">200 OK</span>
-          <span className="cs__pk">
-            {t('caseStudy.record')} #{project.id}
-          </span>
-        </p>
-        <div className="cs__titlebar">
+        <div className="cs__intro">
+          <nav aria-label={t('caseStudy.breadcrumb')}>
+            <ol className="cs__crumbs">
+              <li>
+                <LocalizedLink to={paths.home()}>{t('caseStudy.home')}</LocalizedLink>
+              </li>
+              <li>
+                <LocalizedLink to={paths.allProjects()}>{t('caseStudy.work')}</LocalizedLink>
+              </li>
+              <li aria-current="page">{project.title}</li>
+            </ol>
+          </nav>
+          <p className="cs__request" dir="ltr">
+            <span className="cs__verb">GET</span> /projects/{project.slug}{' '}
+            <span className="cs__ok">200 OK</span>
+            <span className="cs__pk">
+              {t('caseStudy.record')} #{project.id}
+            </span>
+          </p>
           <h1 id="case-title" className="cs__title" data-cs-title>
             {project.title}
           </h1>
+          {project.summary && <p className="cs__summary">{project.summary}</p>}
+          {facts.length > 0 && (
+            <dl className="cs__facts">
+              {facts.map(([key, value]) => (
+                <div key={key} className="cs__fact">
+                  <dt>{t(`caseStudy.${key}`)}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
-        <p className="cs__summary">{project.summary}</p>
-        <dl className="cs__facts">
-          {[
-            ['role', project.role],
-            ['type', project.type_label],
-            ['year', project.year],
-            ['duration', project.duration],
-            ['client', project.client],
-          ]
-            .filter(([, value]) => value)
-            .map(([key, value]) => (
-              <div key={key} className="cs__fact">
-                <dt>{t(`caseStudy.${key}`)}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-        </dl>
+
+        <figure className="cs__cover" data-cs-cover>
+          <MediaFrame
+            src={project.cover_image}
+            alt={project.cover_alt ?? ''}
+            variant="cover"
+            priority
+            style={{ viewTransitionName: COVER_TRANSITION }}
+            frameData={{ 'data-vt-cover': '', 'data-cs-cover-frame': '' }}
+          />
+        </figure>
       </header>
 
-      <figure className="cs__cover" data-cs-cover>
-        <div className="cs__cover-frame" data-cs-cover-frame>
-          <img
-            src={project.cover_image ?? undefined}
-            alt={project.cover_alt ?? ''}
-            width={1600}
-            height={1000}
-            fetchPriority="high"
-            decoding="async"
-            style={{ viewTransitionName: COVER_TRANSITION }}
-            data-vt-cover
-            data-cs-cover-img
-          />
-        </div>
-      </figure>
-
       <div className="cs__body container-fluid">
-        <section
-          className="cs-brief"
-          aria-label={`${t('caseStudy.problem')} / ${t('caseStudy.solution')}`}
-        >
-          <div className="cs-brief__part cs-brief__part--req">
-            <p className="cs-block__label" dir="ltr">
-              → request
-            </p>
-            <h2 className="cs-brief__title">{t('caseStudy.problem')}</h2>
-            <Paragraphs items={project.problem} className="cs-brief__text" />
-          </div>
-          <span className="cs-brief__wire" aria-hidden="true">
-            <span data-cs-wire />
-          </span>
-          <div className="cs-brief__part cs-brief__part--res">
-            <p className="cs-block__label" dir="ltr">
-              ← 200 response
-            </p>
-            <h2 className="cs-brief__title">{t('caseStudy.solution')}</h2>
-            <Paragraphs items={project.solution} className="cs-brief__text" />
-            {project.results.length > 0 && (
-              <>
-                <h3 className="cs-brief__title">{t('caseStudy.results')}</h3>
-                <Paragraphs items={project.results} className="cs-brief__text" />
-              </>
+        {(hasProblem || hasResponse) && (
+          <section
+            className="cs-brief"
+            data-parts={hasProblem && hasResponse ? '2' : '1'}
+            aria-label={`${t('caseStudy.problem')} / ${t('caseStudy.solution')}`}
+          >
+            {hasProblem && (
+              <div className="cs-brief__part cs-brief__part--req">
+                <p className="cs-block__label" dir="ltr">
+                  → request
+                </p>
+                <h2 className="cs-brief__title">{t('caseStudy.problem')}</h2>
+                <Paragraphs items={project.problem} className="cs-brief__text" />
+              </div>
             )}
-          </div>
-        </section>
+            {hasProblem && hasResponse && (
+              <span className="cs-brief__wire" aria-hidden="true">
+                <span data-cs-wire />
+              </span>
+            )}
+            {hasResponse && (
+              <div className="cs-brief__part cs-brief__part--res">
+                <p className="cs-block__label" dir="ltr">
+                  ← 200 response
+                </p>
+                {project.solution.length > 0 && (
+                  <>
+                    <h2 className="cs-brief__title">{t('caseStudy.solution')}</h2>
+                    <Paragraphs items={project.solution} className="cs-brief__text" />
+                  </>
+                )}
+                {project.results.length > 0 && (
+                  <>
+                    <h3 className="cs-brief__title">{t('caseStudy.results')}</h3>
+                    <Paragraphs items={project.results} className="cs-brief__text" />
+                  </>
+                )}
+              </div>
+            )}
+          </section>
+        )}
 
         {project.architecture?.nodes?.length > 0 && (
           <Block
@@ -229,12 +246,12 @@ export function CaseStudy({ project, next }) {
 
         {project.gallery?.length > 0 && (
           <Block id="cs-gallery" label="storage/screens" title={t('caseStudy.gallery')}>
-            <Gallery images={project.gallery} />
+            <Gallery images={project.gallery} title={project.title} />
           </Block>
         )}
 
-        <Block id="cs-links" label="links" title={t('caseStudy.links')}>
-          {hasLinks ? (
+        {hasLinks && (
+          <Block id="cs-links" label="links" title={t('caseStudy.links')}>
             <ul className="cs-links">
               {project.live_url && (
                 <li>
@@ -265,13 +282,8 @@ export function CaseStudy({ project, next }) {
                 </li>
               )}
             </ul>
-          ) : (
-            <p className="cs-links__private">
-              <LineIcon name="lock" />
-              {t('caseStudy.private')}
-            </p>
-          )}
-        </Block>
+          </Block>
+        )}
 
         {related.length > 0 && (
           <Block id="cs-related" label="related_projects" title={t('caseStudy.related')}>
@@ -279,14 +291,7 @@ export function CaseStudy({ project, next }) {
               {related.map((item) => (
                 <li key={item.slug}>
                   <LocalizedLink to={paths.project(item.slug)} className="cs-related__card">
-                    <img
-                      src={item.cover_image ?? undefined}
-                      alt=""
-                      width={1600}
-                      height={1000}
-                      loading="lazy"
-                      decoding="async"
-                    />
+                    <MediaFrame src={item.cover_image} />
                     <span className="cs-related__meta" dir="ltr">
                       {item.type_label}
                       {item.year ? ` · ${item.year}` : ''}
@@ -303,20 +308,29 @@ export function CaseStudy({ project, next }) {
       {next && next.slug !== project.slug && (
         <nav className="cs-next" aria-label={t('caseStudy.next')}>
           <LocalizedLink to={paths.project(next.slug)} className="cs-next__link">
-            <span className="cs-next__label">
-              {t('caseStudy.next')}{' '}
-              <span aria-hidden="true" className="cs-next__arrow">
-                →
+            <span className="cs-next__text">
+              <span className="cs-next__label">
+                {t('caseStudy.next')}{' '}
+                <span aria-hidden="true" className="cs-next__arrow">
+                  →
+                </span>
               </span>
+              <span className="cs-next__title">
+                <span className="cs-next__ghost" aria-hidden="true">
+                  {next.title}
+                </span>
+                <span className="cs-next__fill" data-cs-next-fill>
+                  {next.title}
+                </span>
+              </span>
+              {next.type_label && (
+                <span className="cs-next__meta" dir="ltr">
+                  {next.type_label}
+                  {next.year ? ` · ${next.year}` : ''}
+                </span>
+              )}
             </span>
-            <span className="cs-next__title">
-              <span className="cs-next__ghost" aria-hidden="true">
-                {next.title}
-              </span>
-              <span className="cs-next__fill" data-cs-next-fill>
-                {next.title}
-              </span>
-            </span>
+            <MediaFrame src={next.cover_image} className="cs-next__media" />
           </LocalizedLink>
         </nav>
       )}

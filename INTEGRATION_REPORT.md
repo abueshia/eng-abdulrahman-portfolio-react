@@ -23,7 +23,7 @@
 | 2 | لا يوجد `architecture` ولا `decisions` ولا `preview_image` ولا `cover_alt` ولا alt للمعرض | المخطط المعماري لا يظهر للمشاريع الحقيقية (يظهر تلقائياً لو أضيفت الحقول). شاشة الـ hover = أول صورة في المعرض. الـ alt = العنوان، وفي المعرض العنوان مرقّماً `(1/17)` |
 | 3 | `description`/`solution`/`results` نصوص خام بـ `\r\n`، وفيها بقايا محرر `[cite: 54, 56, 60, 61]` | تُقسَّم لفقرات وتُحذف البقايا. `results` أصبحت فقرة "النتائج" تحت الحل |
 | 4 | `metrics` دائماً `[]`، و`client_name`/`role_title`/`duration` دائماً `""`، و`case_study_url`/`started_at` دائماً `null` | المقاييس والحقائق الفارغة تختفي (لا "No data" ولا أرقام مخترعة) |
-| 5 | لا يوجد `updated_at` ولا `published_at` | `lastmod` في الـ sitemap و`dateCreated` في JSON-LD = `completed_at`. الرئيسية = تاريخ البناء |
+| 5 | لا يوجد `updated_at` ولا `published_at` | الـ mapper يقرأ `updated_at` إن ظهر: `lastmod` = `updated_at ?? completed_at` و`dateModified` في CreativeWork. حالياً `completed_at` فقط. الرئيسية = تاريخ البناء |
 | 6 | الترقيم: `total_pages`/`total_items` بدل `last_page`/`total`، والافتراضي 9 | الـ mapper يوحّد الشكل، والقائمة تُجلب كلها (`per_page=50`) ويُتتبَّع الترقيم |
 | 7 | الخبرات: `achievements` نص واحد بـ `\n` (و`highlights` نسخة منه)، و`end_date` = `null` للحالية | تطبيع: مصفوفة أو نص، trim، حذف علامات القوائم (`-`، `•`، `1.`…)، وحذف الأسطر الفارغة |
 | 8 | `employment_type` فيه `remote` (ليس نوع توظيف) | يُعرض `employment_type_label` من الـ API كما هو |
@@ -42,7 +42,8 @@
 
 1. **🚨 الإنتاج غير قابل للوصول من جهاز التطوير وقت التنفيذ:** `eng-abdelrahman.dr-krok.com` (162.0.216.203) و`icodetech7.com` انتهت مهلة الاتصال على 443 و80، بينما مواقع أخرى تعمل. لذلك نُفِّذ البناء على الباك إند المحلي (`localhost:8003`، نفس كود العقد). **لازم التأكد أن Vercel يصل للإنتاج** (أول deploy سيقول، لأن البناء يفشل برسالة واضحة إذا لم يصل).
 2. **الإنتاج يعمل بنسخة أقدم من الريبو و`APP_DEBUG=true`** (العقد §8 و§9 بند 1–2): deploy للفرع الحالي و`APP_DEBUG=false` قبل ربط Vercel، لأن الفرونت مبني على شكل الريبو.
-3. **حقول SEO للمشاريع:** `meta_title` و`meta_description` و`updated_at` (ISO) في `ProjectResource` (العقد §9 بند 6). الآن العنوان = `title` والوصف = `short_description` و`lastmod` = `completed_at`.
+3. **حقول SEO للمشاريع:** `meta_title` و`meta_description` و`updated_at` (ISO) في `ProjectResource` (العقد §9 بند 6). الآن العنوان = `title` والوصف = `short_description` و`lastmod` = `completed_at`. الفرونت جاهز لـ `updated_at` (يستخدمه تلقائياً).
+3.1. **ترتيب المشاريع:** الفرونت لم يعد يرتّب ولا يطلب `featured=1`، والرئيسية = أول 3 من `GET /projects?per_page=3`. المطلوب في `ProjectController::index`: المميزة أولاً (`updated_at` تصاعدياً) ثم الباقي من الأحدث، وهذا غير موجود في الكود المحلي حتى الآن (الترتيب الحالي `sort_order` ثم `completed_at`). بعد تنفيذه يُعاد التقاط `projects.index.*` في `docs/api-fixtures/` (مع `updated_at`) وتُستبدل البيانات المبنية في `projects.service.test.js`.
 4. **الصور:** المعرض والغلاف ملفات أصلية كبيرة (WhatsApp JPEG) بدون مقاسات ولا alt. هذا يضر LCP في صفحة المشروع. المطلوب: `registerMediaConversions` (webp 480/1280) ومفتاح جديد `gallery_images: [{url, thumb, large, alt, width, height}]` و`cover_image_alt` (العقد §9 بند 8).
 5. **دومين الصور مختلف عن دومين الـ API** (`icodetech7.com`): توحيد `APP_URL`. وأي build على API محلي يُنتج روابط `localhost` فيرفضه `verify-dist` (مقصود).
 6. **CORS لروابط Preview على Vercel** (`allowed_origins_patterns`)، وإلا فالنماذج والـ refetch على الـ previews محجوبة.
@@ -78,3 +79,11 @@
 5. أرسل نموذج تواصل حقيقياً: رسالة "تم استلام طلبك…" ووصول إيميل الإشعار. وأرسل 6 طلبات في دقيقة: يظهر "حاول بعد قليل" والنص باقٍ.
 6. أرسل مراجعة بصورة: رسالة "شكراً لك! تم استلام رأيك…"، وتظهر في لوحة التحكم غير مفعّلة، وبعد الاعتماد يبدأ build وتظهر في الموقع.
 7. `npm run data:todo`: لا شيء يمنع النشر، والسطر `ℹ Live API resources` يذكر الموارد الخمسة.
+
+## 6. تعديل بعد المراجعة البصرية (المشاريع: الصور والعناوين والمعرض والتنقل)
+
+- **مصدر البيانات:** لا fixtures جديدة. `docs/api-fixtures/` هنا وفي ريبو الباك إند نفس التقاط 24 نوفمبر، و`ProjectResource` لا يرجّع `updated_at`، والـ API لا يرتّب المميزة أولاً بعد (§3 بند 3.1). الفرونت مبني على العقد المطلوب ويعمل مع الحالي.
+- **الرئيسية:** طلب واحد `GET /projects?per_page=3` (كان طلبين: `featured=1` ثم التكملة)، والمفتاح `['projects','home',lang]`.
+- **صفحة التفاصيل:** تعرض ما رجع من الـ API فقط: الروابط تختفي إذا لم يوجد `live_url`/`repo_url` (حُذفت رسالة "خاص")، وكذلك الملخص والحقائق وأجزاء المشكلة/الحل/النتائج.
+- **الصور:** `gallery` ما زال روابط أصلية بدون مقاسات. الإطار الموحد يعرضها كاملة (contain) بدون طلبات إضافية، لكن الحجم الأصلي يبقى مشكلة LCP حتى ينفَّذ §3 بند 4. المصغّرات الآن هي نفس الملفات الأصلية بـ `loading="lazy"`، فمفتاح `thumb` من الباك إند سيخففها كثيراً.
+- **التحقق:** `npm run build` على الـ API الحي (الإنتاج كان متاحاً هذه المرة): 32 صفحة + 404 + sitemap (32 رابطاً) + llms.txt، و`verify-dist` نجح.

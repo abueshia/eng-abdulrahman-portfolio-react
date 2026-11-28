@@ -187,12 +187,16 @@ export async function getPrerenderRoutes() {
     routes: [
       { path: paths.home() },
       { path: paths.allProjects() },
-      ...projects.map((project) => ({
-        path: paths.project(project.slug),
-        // The API has no updated_at/published_at: completion is the one real date.
-        ...(project.completed_at ? { lastmod: project.completed_at } : {}),
-        sitemap: true,
-      })),
+      ...projects.map((project) => {
+        // `updated_at` when the API sends it, else completion (the one real
+        // date today); no date at all falls back to the build date.
+        const lastmod = project.updated_at ?? project.completed_at;
+        return {
+          path: paths.project(project.slug),
+          ...(lastmod ? { lastmod } : {}),
+          sitemap: true,
+        };
+      }),
     ],
   };
 }

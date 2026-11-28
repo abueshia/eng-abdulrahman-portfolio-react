@@ -63,18 +63,29 @@ describe('Prerendering (entry-server)', () => {
     expect(result.html).not.toMatch(/Sample case study/);
   });
 
-  it('prerenders the whole case study: brief, challenges, gallery, related and next case', async () => {
+  it('prerenders the whole case study: brief, challenges, gallery, related and next project', async () => {
     const { html: page } = await renderPage(`/en/projects/${SLUG}`);
 
     for (const challenge of showEn.data.challenge) expect(page).toContain(escape(challenge.title));
-    // Gallery: every image, with alt text numbered under the title.
+    // Gallery: the main image (alt numbered under the title) and one
+    // thumbnail per image, the first one current.
     expect(page).toContain(escape(`${showEn.data.title} (1/${showEn.data.gallery.length})`));
+    expect(page.match(/class="gallery__thumb"/g)).toHaveLength(showEn.data.gallery.length);
+    expect(page).toMatch(/class="gallery__thumb"[^>]*aria-current="true"/);
+    // Every image sits in the shared, uncropped media frame; the cover is the
+    // page's one high-priority image.
+    expect(page).toContain('class="media media--cover"');
+    expect(page.match(/fetchpriority="high"/gi)).toHaveLength(1);
     for (const related of showEn.data.related_projects)
       expect(page).toContain(escape(related.title));
     // Editor citation artefacts never reach the page.
     expect(page).not.toContain('[cite:');
     expect(page).toContain('data-vt-cover'); // the View Transition target
     expect(page).toContain('Next case');
+    // Blocks without API data are left out (`metrics` is [] here), the
+    // ones with data are drawn (`live_url` is set).
+    expect(page).not.toContain('id="cs-metrics"');
+    expect(page).toContain('id="cs-links"');
     expect(page).not.toContain('data-fx="on"');
   });
 
@@ -83,7 +94,7 @@ describe('Prerendering (entry-server)', () => {
     const keys = /** @type {any} */ (queryState).queries.map((q) => q.queryKey);
 
     expect(keys).toContainEqual(['settings', 'ar']);
-    expect(keys).toContainEqual(['projects', 'featured', 'ar']);
+    expect(keys).toContainEqual(['projects', 'home', 'ar']);
   });
 
   it('prerenders /projects with every case file, an <h1> and its own head', async () => {
@@ -95,6 +106,13 @@ describe('Prerendering (entry-server)', () => {
     for (const project of projectsEn.data) {
       expect(result.html).toContain(`href="/en/projects/${project.slug}"`);
     }
+    // The API's order, untouched.
+    const order = [...result.html.matchAll(/<h2 id="case-([^"]+)"/g)].map(([, slug]) => slug);
+    expect(order).toEqual(projectsEn.data.map((/** @type {any} */ p) => p.slug));
+    // Only the first cover is high priority; the rest load lazily.
+    const cases = result.html.slice(result.html.indexOf('class="cases"'));
+    expect(cases.match(/fetchpriority="high"/gi)).toHaveLength(1);
+    expect(cases.indexOf('fetchpriority="high"')).toBeLessThan(cases.indexOf('</article>'));
     expect(result.html).not.toContain('View all projects');
     expect(head).toMatch(/<title>All projects \| /);
     expect(head).toMatch(/rel="canonical" href="[^"]*\/en\/projects"/);
@@ -221,8 +239,8 @@ describe('Prerendering (entry-server)', () => {
     const { html, queryState } = await renderPage('/en');
     const keys = /** @type {any} */ (queryState).queries.map((q) => q.queryKey);
 
-    // No project is featured yet: the home page tops up with the API's first three.
-    expect(keys).toContainEqual(['projects', 'featured', 'en']);
+    // The API's first three, in its order (featured first, then the latest).
+    expect(keys).toContainEqual(['projects', 'home', 'en']);
     expect(keys).not.toContainEqual(['projects', 'en']);
     for (const project of projectsEn.data.slice(0, 3)) {
       expect(html).toContain(escape(project.title));

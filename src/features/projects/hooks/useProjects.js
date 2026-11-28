@@ -15,13 +15,13 @@ export function useProjects(enabled = true) {
 }
 
 /**
- * The home page's three case files (featured, topped up with the latest; see
- * `projectsService.featured`). Its own key: the home page never loads the
- * full list.
+ * The home page's three case files: the first page of the API's list, in its
+ * order (see `projectsService.home`). Its own key: the home page never loads
+ * the full list.
  * @param {boolean} [enabled=true]
  */
-export function useFeaturedProjects(enabled = true) {
-  return useApiQuery(['projects', 'featured'], projectsService.featured, {
+export function useHomeProjects(enabled = true) {
+  return useApiQuery(['projects', 'home'], projectsService.home, {
     staleTime: 5 * 60 * 1000,
     enabled,
   });

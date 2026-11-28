@@ -264,8 +264,9 @@ export function buildProjectJsonLd(project, locale, labels) {
         url,
         inLanguage: locale,
         ...(image ? { image } : {}),
-        // The API exposes no publish/update dates: completion is the one real date.
+        // Completion is the one real date today; `updated_at` joins when the API sends it.
         ...(project.completed_at ? { dateCreated: project.completed_at } : {}),
+        ...(project.updated_at ? { dateModified: project.updated_at } : {}),
         ...(project.category?.name ? { genre: project.category.name } : {}),
         author: { '@id': `${env.siteUrl}/#person` },
         keywords: (project.technologies ?? []).map((tech) => tech.name),

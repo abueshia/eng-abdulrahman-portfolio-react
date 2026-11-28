@@ -18,11 +18,13 @@ import { isoDate, mapList, mapTechnologies, optional, paragraphs, text, url } fr
  * @property {string} type_label     Localised label of the type.
  * @property {{ id: number, slug: string, name: string } | null} category
  * @property {number | null} year    Year of `completed_at`.
- * @property {string | null} completed_at  YYYY-MM-DD (sitemap `lastmod`).
+ * @property {string | null} completed_at  YYYY-MM-DD.
+ * @property {string | null} updated_at    YYYY-MM-DD of the API's `updated_at`, when the API sends it
+ *                                         (not in API_CONTRACT.md §3 yet). Sitemap `lastmod` first choice.
  * @property {string | null} role
  * @property {string | null} client
  * @property {string | null} duration
- * @property {boolean} is_featured
+ * @property {boolean} is_featured   Informational only: order comes from the API.
  * @property {string | null} cover_image
  * @property {string} cover_alt
  * @property {string | null} preview_image  Second screen for the hover reveal (first gallery image).
@@ -99,6 +101,7 @@ export function mapProject(raw) {
       : null,
     year: completed ? Number(completed.slice(0, 4)) : null,
     completed_at: completed,
+    updated_at: isoDate(raw.updated_at),
     role: optional(raw.role_title),
     client: optional(raw.client_name),
     duration: optional(raw.duration),

@@ -120,10 +120,36 @@
   /* Visitor's local daylight, 0 (night) to 1 (midday), set at runtime by the
    * background layer. Night leans the light toward Ion, day toward Ember. */
   --daylight: 0.5;
+
+  /* Heading scale (every heading on the site except the hero name).
+   * --fs-title-page:    a detail page's <h1> (it sits beside its cover).
+   * --fs-title-section: a section heading ("Selected work", "Services"...).
+   * --fs-title-card:    a title inside a card or block (case files, next case).
+   * --fs-title-sub:     a sub-heading inside a block.
+   * Weight, line-height and tracking switch with the language (below). */
+  --fs-title-page: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
+  --fs-title-section: clamp(1.9rem, 1.35rem + 2vw, 3.25rem);
+  --fs-title-card: clamp(1.4rem, 1.1rem + 1vw, 2rem);
+  --fs-title-sub: clamp(1.2rem, 1.05rem + 0.6vw, 1.6rem);
+  --fw-title: 600;
+  --lh-title: 1.12;
+  --ls-title: -0.02em;
+
+  /* One media frame for every project image (cards, cover, related, next,
+   * gallery): same ratio and corners everywhere, the image never cropped. */
+  --media-ratio: 16 / 10;
+  --media-radius: var(--radius-lg);
 }
 
 :root[dir='rtl'] {
   --dir-sign: -1;
+}
+
+/* Arabic headings: lighter than 700, no tracking, room for the glyphs. */
+:root[lang='ar'] {
+  --fw-title: 600;
+  --lh-title: 1.35;
+  --ls-title: 0;
 }
 
 :root[lang='ar'] {
@@ -181,10 +207,11 @@
 
   --text-display-xl: clamp(3.25rem, 1.5rem + 8vw, 12rem);
   --text-display-xl--line-height: 0.92;
-  --text-display-lg: clamp(2.5rem, 1.4rem + 4.6vw, 7rem);
-  --text-display-lg--line-height: 1;
-  --text-display-md: clamp(2rem, 1.3rem + 2.6vw, 4.25rem);
-  --text-display-md--line-height: 1.05;
+  /* Section/page headings follow the heading scale (see --fs-title-*). */
+  --text-display-lg: var(--fs-title-section);
+  --text-display-lg--line-height: var(--lh-title);
+  --text-display-md: var(--fs-title-section);
+  --text-display-md--line-height: var(--lh-title);
 
   --animate-blink: blink 1.1s steps(1) infinite;
 

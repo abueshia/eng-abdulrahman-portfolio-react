@@ -17,7 +17,7 @@ import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { EVENTS, emit } from '@/lib/events';
 import { EASE } from '@/utils/motion';
 import { useFlip } from '../hooks/useFlip';
-import { useFeaturedProjects, useProjects } from '../hooks/useProjects';
+import { useHomeProjects, useProjects } from '../hooks/useProjects';
 import {
   NO_FILTERS,
   facets as buildFacets,
@@ -90,11 +90,16 @@ function useSwipePager(listRef, pagerRef, total) {
  *   cursor riding the index) live in the lazy director.
  *
  * Two variants:
- * - `home` (default): the three home-page case files (featured, topped up
- *   with the latest; one query, see `useFeaturedProjects`), no filters, and a
- *   "View all projects" link to `/projects`. Hidden when the API has none.
- * - `index`: the `/projects` page. Every project, the query console, and the
- *   heading is the page's `<h1>`.
+ * - `home` (default): the first three projects of the API's list, in the
+ *   API's order (featured first, topped up with the latest by the API; see
+ *   `useHomeProjects`), no filters, and a "View all projects" link to
+ *   `/projects`. Hidden when the API has none.
+ * - `index`: the `/projects` page. Every project, the query console, the
+ *   heading is the page's `<h1>` (case titles `<h2>`), and the first cover is
+ *   the page's only high-priority image.
+ *
+ * Order is the API's responsibility: the list is never re-sorted here, and
+ * filtering keeps it (see `lib/filters`).
  *
  * @param {{ variant?: 'home' | 'index' }} props
  */
@@ -102,9 +107,9 @@ export default function ProjectsSection({ variant = 'home' }) {
   const isIndex = variant === 'index';
   const { t } = useTranslation();
   // Both hooks always run (rules of hooks); the unused one is disabled.
-  const featuredQuery = useFeaturedProjects(!isIndex);
+  const homeQuery = useHomeProjects(!isIndex);
   const allQuery = useProjects(isIndex);
-  const { data, isSuccess } = isIndex ? allQuery : featuredQuery;
+  const { data, isSuccess } = isIndex ? allQuery : homeQuery;
   const hydrated = useHydrated();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -184,7 +189,12 @@ export default function ProjectsSection({ variant = 'home' }) {
                   data-case
                   data-flip={project.slug}
                 >
-                  <CaseFile project={project} index={i} />
+                  <CaseFile
+                    project={project}
+                    index={i}
+                    priority={isIndex && i === 0}
+                    headingLevel={isIndex ? 'h2' : 'h3'}
+                  />
                 </m.li>
               ))}
             </AnimatePresence>

@@ -59,18 +59,20 @@
     "metrics": "Metrics",
     "metricsNote": "Descriptive metrics as recorded for the project. No invented numbers.",
     "gallery": "Gallery",
-    "openImage": "Open image {{index}} of {{total}}: {{alt}}",
+    "thumbnails": "Thumbnails: {{title}}",
+    "showImage": "Show image {{index}} of {{total}}",
+    "openViewer": "View full screen: {{alt}}",
     "lightbox": {
       "label": "Image viewer",
       "close": "Close",
       "prev": "Previous image",
       "next": "Next image",
-      "counter": "{{index}} / {{total}}"
+      "counter": "{{index}} / {{total}}",
+      "zoom": "Zoom"
     },
     "links": "Links",
     "live": "Live site",
     "source": "Source code",
-    "private": "Private: this project's code and deployment are not public.",
     "related": "Related case files",
     "next": "Next case"
   },

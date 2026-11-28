@@ -48,14 +48,14 @@ src/
   app/            App.jsx · router.jsx (routes + createAppRouter) · query-client.js · prerender-state.js · RouteError.jsx · providers/{AppProviders.jsx, motion-features.js}
   assets/         ملفات مولّدة يستوردها التطبيق (portrait/: صور AVIF/WebP + portrait.json · textures/grain.png)
   components/
-    ui/           مكوّنات واجهة ذرية قابلة لإعادة الاستخدام (Button, LocalizedLink, Logo, Magnetic, SectionHeading, Seo, ErrorState, LineIcon...)
+    ui/           مكوّنات واجهة ذرية قابلة لإعادة الاستخدام (Button, LocalizedLink, Logo, Magnetic, SectionHeading, Seo, ErrorState, LineIcon, MediaFrame...)
     layout/       غلاف التطبيق والطبقات العامة (RootLayout, Navbar, MobileMenu, Footer, PageTransition, ScrollManager, SmoothScroll, Section, SectionFx, ThemeToggle, LocaleSwitch, SoundToggle, BackgroundLayer, AmbientField, RouteTrace, GlobalFx)
   features/       مجلد لكل ميزة يحتوي على components/ و hooks/ و lib/ و fx/ (وحدات GSAP الكسولة)
     stats/        StatsSection (لوحة Observability) + lib/metrics (odometer وsparkline صادقة) + fx/StatsDirector
     about/        AboutSection (بوابة AUTH وREADME وبطاقة الكود) + lib/profile-code (كلاس PHP من البيانات) + fx/AboutDirector
     skills/       SkillsSection (التبويبات + الـ constellation) + lib/constellation + fx/SkillsDirector
     experience/   ExperienceSection (git log --graph) + lib/git-log + fx/ExperienceDirector
-    projects/     ProjectsSection (Case Files) + QueryConsole + CaseFile + CaseStudy + ArchitectureDiagram + Gallery (lightbox) · hooks/{useProjects (كل الصفحات من الـ API), useCaseNavigation (View Transitions), useFlip} · lib/{filters, architecture} · fx/{ProjectsDirector, CaseStudyDirector}
+    projects/     ProjectsSection (Case Files) + QueryConsole + CaseFile + CaseStudy + ArchitectureDiagram + Gallery (صورة رئيسية + شريط مصغّرات + lightbox) · hooks/{useProjects (كل الصفحات من الـ API، و`useHomeProjects` لأول 3), useCaseNavigation (View Transitions بمهلة ورجوع للتنقل العادي), useFlip} · lib/{filters, architecture} · fx/{ProjectsDirector, CaseStudyDirector}
     services/     ServicesSection (API Contracts, route:list) + lib/contract + fx/ServicesDirector
     testimonials/ TestimonialsSection (Code Review) + CarouselEngine (embla كسول) + ReviewModal (نموذج "اكتب مراجعتك"، chunk كسول) + Avatar + Stars · lib/{review-schema, avatar, avatar-image (canvas), review-relay} + fx/TestimonialsDirector
     faq/          FaqSection (man faq، `<details name>`) + fx/FaqDirector
@@ -270,8 +270,36 @@ scripts/          prerender.js (الصفحات الثابتة + sitemap + robots
 
 ## 9) سجل التغييرات (Changelog)
 
+### تعديل — مربع الصور الموحد والعناوين والمعرض وزر فتح المشروع (بعد المراجعة البصرية)
+- **`MediaFrame` (`components/ui/MediaFrame.jsx`):** إطار واحد لكل صور المشاريع (كروت الرئيسية و`/projects`، وغلاف صفحة التفاصيل، والمشاريع ذات الصلة، والمشروع التالي، والصورة الرئيسية في المعرض).
+  - النسبة والحواف من `--media-ratio: 16 / 10` و`--media-radius` في `tokens.css`، مع `width`/`height` على الصورة، فلا layout shift.
+  - الصورة كاملة دائماً (`object-fit: contain`). الفراغات تملؤها نفس الصورة مموّهة (`blur`) خلفها بنفس الرابط (بدون طلب إضافي)، وهي `aria-hidden` و`alt=""`.
+  - `lazy` + `decoding="async"` افتراضياً. `priority` للصورة الأولى فقط: غلاف صفحة التفاصيل، وأول كارت في `/projects`. كروت الرئيسية كلها lazy.
+  - بدون صورة (`null`): placeholder مرسوم بالـ CSS (نافذة وأسطر skeleton)، وليس مربعاً فارغاً.
+  - ممنوع `scale` على الصورة نفسها في أي director: الـ parallax على الخلفية المموّهة فقط (`[data-media-backdrop]`)، وغلاف التفاصيل يتراجع كـ `figure` كاملة.
+- **الترتيب مسؤولية الـ API:** الفرونت لا يعيد ترتيب المشاريع في أي مكان (الرئيسية، `/projects`، الفلاتر، المشاريع ذات الصلة، المشروع التالي).
+  - الرئيسية: `projectsService.home()` (`useHomeProjects`، المفتاح `['projects','home',lang]`) = طلب واحد `GET /projects?per_page=3` وأول 3 بترتيب الـ API (المميزة أولاً، والـ API يكمّل من الأحدث). حُذف طلب `featured=1` والتكملة في الفرونت.
+  - الـ mapper يضيف `updated_at` (تاريخ فقط) إن أرسله الـ API، و`is_featured` للعلم فقط. `lastmod` في الـ sitemap = `updated_at ?? completed_at`، و`dateModified` في CreativeWork عند وجوده.
+  - ⚠️ العقد والـ fixtures الحالية (24 نوفمبر) ليس فيها `updated_at` ولا ترتيب "المميزة أولاً" بعد. الاختبارات تبني ترتيباً "مميزة أولاً" من الـ fixture الحقيقي نفسه، ويجب استبداله بالـ fixture الجديد عند التقاطه.
+- **زر "افتح ملف الحالة" لم يكن يعمل:** السبب أنه كان `<span aria-hidden>` خارج أي رابط. أصبح `LocalizedLink` حقيقياً (ظاهر، يأخذ focus، `aria-describedby` على عنوان المشروع).
+  - `useCaseNavigation`: الـ prefetch بمهلة 600ms فقط (لا يحجز الضغطة)، وإذا رمى `startViewTransition` يتنقل الـ router عادياً، ومنع الضغط المزدوج.
+  - الـ View Transition أصبح على الإطار (`data-vt-cover` على `.media`) وليس على `<img>`، فيعمل مع الـ placeholder أيضاً.
+  - `CaseNavigation.test.jsx`: الماوس وEnter وصورة الكارت والعنوان، في الرئيسية و`/projects`، بالعربي والإنجليزي، ومع View Transition ناجح وفاشل.
+- **سلم العناوين (`tokens.css`):** `--fs-title-page` و`--fs-title-section` (حد أقصى 3.25rem) و`--fs-title-card` و`--fs-title-sub`، مع `--fw-title` (600) و`--lh-title` (1.12، و1.35 في العربي) و`--ls-title` (0 في العربي).
+  - `text-display-md`/`lg` في Tailwind تشير لـ `--fs-title-section` (`SectionHeading` وصفحة 404).
+  - عنوان الكارت بـ `line-clamp` (3 أسطر، و4 على الموبايل). عنوان صفحة التفاصيل كامل بدون قص.
+  - **قاعدة:** أي عنوان جديد (ما عدا اسم الـ Hero) يستخدم `--fs-title-*`، وممنوع `clamp` جديد لعنوان بحد أعلى من 3.25rem. الأرقام الزخرفية (رقم الكارت، أرقام الإحصائيات، ختم 201، عدّاد الـ Intro) ليست عناوين وبقيت كما هي.
+- **صفحة التفاصيل:** الهيدر عمودان على الديسكتوب (النص والحقائق، والغلاف في `MediaFrame` بحد أقصى 60rem)، وعمود واحد على الموبايل. أي جزء بدون بيانات يُحذف: الملخص، والحقائق، والمشكلة/الحل/النتائج كلٌّ على حدة، والروابط (حُذفت رسالة "خاص")، والمقاييس.
+- **المعرض (`Gallery`):** بأسلوب صفحة منتج.
+  - الصورة الرئيسية في `MediaFrame`، وتحتها شريط مصغّرات مربعة (6.5rem، و4.75rem على الموبايل) يتمرر أفقياً ويتبع الصورة النشطة (تمرير الشريط فقط، وليس الصفحة).
+  - أسهم سابق/تالي، وعدّاد `3 / 20` (`aria-live`). الشريط `list` من أزرار، والنشطة `aria-current` بإطار Ember، وtab stop واحد (roving) مع الأسهم حسب اتجاه القراءة وHome/End.
+  - صورة واحدة: بدون شريط. بدون صور: لا قسم.
+  - الضغط على الصورة الرئيسية يفتح lightbox: `<dialog>` أصلي (`showModal`)، وEsc يغلق ويرجّع الـ focus، والأسهم معكوسة في RTL، وHome/End، وسحب باللمس، وzoom ×2 (زر `aria-pressed`، ودبل كليك، و`+`/`-`) يتبع المؤشر. بدون مكتبات جديدة.
+- **النصوص (العربي فقط):** "عرض تفاصيل المشروع"، و"المشروع التالي"، و"مشاريع ذات صلة"، و"تصفية المشاريع"، و"اسحب للتنقل بين المشاريع". الإنجليزي كما هو.
+- **الأداء (نفس طريقة القياس قبل وبعد، بناء العميل):** الـ JS الأولي 153.3 ← 153.2 KB، وJS الرئيسية 165.7 ← 165.6 KB (بدون زيادة؛ `MediaFrame` والمعرض داخل chunks كسولة). وبعد الـ prerender (`npm run size`): 169.1 KB. الـ CSS الأولي 38.6 ← 39.5 KB (الإطار والمعرض والـ lightbox، لأن ممنوع CSS داخل الـ chunks الكسولة).
+
 ### تعديل — 3 مشاريع في الرئيسية وصفحة `/projects`
-- **الرئيسية:** قسم المشاريع يعرض 3 فقط عبر `projectsService.featured()` (`useFeaturedProjects`، المفتاح `['projects','featured',lang]`): `GET /projects?featured=1&per_page=3`، وإذا رجع أقل من 3 يُكمَّل من `GET /projects?per_page=3` بدون تكرار. الطلب الثاني يُرسل فقط عند الحاجة. الواجهة لا تقرأ `is_featured` أبداً. القسم بلا QueryConsole، ويُخفى إذا لم يرجع أي مشروع، وتحته زر "عرض كل المشاريع" إلى `/projects`.
+- **الرئيسية (استُبدل لاحقاً بـ `projectsService.home()`، راجع التعديل الأحدث):** قسم المشاريع يعرض 3 فقط عبر `projectsService.featured()` (`useFeaturedProjects`، المفتاح `['projects','featured',lang]`): `GET /projects?featured=1&per_page=3`، وإذا رجع أقل من 3 يُكمَّل من `GET /projects?per_page=3` بدون تكرار. الطلب الثاني يُرسل فقط عند الحاجة. الواجهة لا تقرأ `is_featured` أبداً. القسم بلا QueryConsole، ويُخفى إذا لم يرجع أي مشروع، وتحته زر "عرض كل المشاريع" إلى `/projects`.
 - **`/projects` و`/en/projects`:** صفحة `ProjectsPage` (chunk كسول) تعرض كل المشاريع مع الفلاتر (`ProjectsSection variant="index"`، والعنوان `<h1>`)، مولّدة مسبقاً وفي الـ sitemap، مع JSON-LD من نوع `CollectionPage` + `BreadcrumbList`. رابط "الأعمال" في breadcrumb دراسة الحالة وفي JSON-LD الخاص بها أصبح يشير إليها (`paths.allProjects()`).
 - **الـ prerender:** الرئيسية تجلب الطلب المختصر فقط، ولا تجلب كل المشاريع. الـ JS الأولي 169.2 KB بدون زيادة.
 

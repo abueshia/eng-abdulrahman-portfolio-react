@@ -44,23 +44,16 @@ export const projectsService = {
     ),
 
   /**
-   * The home page's case files: the back end's featured projects
-   * (`?featured=1`), topped up from the API's default order when fewer than
-   * `HOME_PROJECTS` are featured. The client never reads `is_featured`: the
-   * API's filter is the only source of "featured". The top-up request is sent
-   * only when needed (today no project is featured, so it always is).
+   * The home page's case files: the first `HOME_PROJECTS` of the API's list,
+   * as ordered by the API (featured first, then the latest; the API tops up
+   * when fewer are featured). One request; the client never re-sorts nor
+   * reads `is_featured` to pick them.
    * @param {import('./client').RequestOptions} [options]
    * @returns {Promise<import('./client').ApiResult<import('./mappers/projects').Project[]>>}
    */
-  featured: async (options) => {
-    const featured = await projectsService.list({ featured: 1, per_page: HOME_PROJECTS }, options);
-    if (featured.data.length >= HOME_PROJECTS) {
-      return { ...featured, data: featured.data.slice(0, HOME_PROJECTS) };
-    }
-    const latest = await projectsService.list({ per_page: HOME_PROJECTS }, options);
-    const taken = new Set(featured.data.map((project) => project.slug));
-    const data = [...featured.data, ...latest.data.filter((project) => !taken.has(project.slug))];
-    return { ...latest, data: data.slice(0, HOME_PROJECTS) };
+  home: async (options) => {
+    const first = await projectsService.list({ per_page: HOME_PROJECTS }, options);
+    return { ...first, data: first.data.slice(0, HOME_PROJECTS) };
   },
 
   /**

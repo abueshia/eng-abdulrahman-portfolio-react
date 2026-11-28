@@ -40,7 +40,9 @@ export default function ProjectsDirector({ filterKey }) {
         wrap.querySelectorAll('[data-case]').forEach((row) => {
           const frame = row.querySelector('[data-case-frame]');
           const scan = row.querySelector('[data-case-scan]');
-          const media = row.querySelector('[data-case-media]');
+          // Parallax on the blurred backdrop only: the image itself never
+          // scales (it is shown whole, see MediaFrame).
+          const media = row.querySelector('[data-case-frame] > [data-media-backdrop]');
           const numeral = row.querySelector('[data-case-index]');
           const fields = row.querySelectorAll('[data-case-field]');
 
@@ -73,10 +75,9 @@ export default function ProjectsDirector({ filterKey }) {
           if (media) {
             gsap.fromTo(
               media,
-              { yPercent: -5, scale: 1.1 },
+              { yPercent: -6 },
               {
-                yPercent: 5,
-                scale: 1.1,
+                yPercent: 6,
                 ease: 'none',
                 scrollTrigger: {
                   ...base,

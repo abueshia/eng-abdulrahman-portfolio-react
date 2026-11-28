@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { LuArrowUpRight } from 'react-icons/lu';
 
 import { LocalizedLink } from '@/components/ui/LocalizedLink';
+import { MediaFrame } from '@/components/ui/MediaFrame';
 import { paths } from '@/config/routes';
 import { useCaseNavigation } from '../hooks/useCaseNavigation';
 
@@ -24,27 +25,37 @@ function trackPointer(event) {
 /**
  * One case file: a database record rendered as a cinematic row.
  *
- * - The visual: the cover, and (hover on a mouse) a clip-path reveal of the
- *   second screen with a metrics readout, opening from the pointer.
- * - The record: row number and primary key, type, year, the title (the one
- *   focusable link), summary, role, stack and the descriptive metrics, all
- *   real text. Metrics without data say so.
- * - Clicking either the title or the visual morphs the cover into the case
- *   study's header (View Transitions, see useCaseNavigation).
+ * - The visual: the cover in the shared `MediaFrame` (whole image, never
+ *   cropped), and (hover on a mouse) a clip-path reveal of the second screen
+ *   with a metrics readout, opening from the pointer.
+ * - The record: row number and primary key, type, year, the title (a link),
+ *   summary, role, stack and the descriptive metrics, all real text.
+ * - Three ways in, all to `/projects/{slug}` (`/en/...` in English): the
+ *   title, the visual and the "View project details" link. Mouse, touch and
+ *   keyboard (Enter) all navigate; the cover morphs into the case study's
+ *   header where View Transitions run (see useCaseNavigation), and the plain
+ *   link navigates everywhere else.
  *
- * @param {{ project: import('@/services/api/mappers/projects').Project, index: number }} props
+ * @param {{
+ *   project: import('@/services/api/mappers/projects').Project,
+ *   index: number,
+ *   priority?: boolean,
+ *   headingLevel?: 'h2' | 'h3',
+ * }} props
  */
-export function CaseFile({ project, index }) {
+export function CaseFile({ project, index, priority = false, headingLevel = 'h3' }) {
   const { t } = useTranslation();
-  const coverRef = useRef(/** @type {HTMLImageElement | null} */ (null));
+  const frameRef = useRef(/** @type {HTMLSpanElement | null} */ (null));
   const openCase = useCaseNavigation();
   const to = paths.project(project.slug);
+  const titleId = `case-${project.slug}`;
   const onOpen = (/** @type {import('react').MouseEvent} */ event) =>
-    openCase(event, project.slug, coverRef.current);
+    openCase(event, project.slug, frameRef.current);
   const metrics = project.metrics ?? [];
+  const Heading = headingLevel;
 
   return (
-    <article className="case__file" aria-labelledby={`case-${project.slug}`}>
+    <article className="case__file" aria-labelledby={titleId}>
       <span className="case__index" aria-hidden="true" data-case-index>
         {String(index + 1).padStart(2, '0')}
       </span>
@@ -56,52 +67,40 @@ export function CaseFile({ project, index }) {
         className="case__visual"
         aria-hidden="true"
         tabIndex={-1}
+        data-case-visual
       >
-        <span className="case__frame" data-case-frame>
-          <span className="case__media" data-case-media>
-            <img
-              ref={coverRef}
-              className="case__cover"
-              src={project.cover_image ?? undefined}
-              alt={project.cover_alt ?? ''}
-              width={1600}
-              height={1000}
-              loading="lazy"
-              decoding="async"
-            />
-            {project.preview_image && (
-              <span className="case__reveal">
-                <img
-                  src={project.preview_image}
-                  alt=""
-                  width={1600}
-                  height={1000}
-                  loading="lazy"
-                  decoding="async"
-                />
-                {metrics.length > 0 && (
-                  <span className="case__readout" dir="ltr">
-                    <span className="case__readout-sql">
-                      SELECT metrics FROM projects WHERE id = {project.id};
-                    </span>
-                    {metrics.map((metric) => (
-                      <span key={metric.label} className="case__readout-row">
-                        <span>{metric.label}</span>
-                        <b
-                          data-empty={
-                            metric.value === null || metric.value === undefined ? 'true' : undefined
-                          }
-                        >
-                          {metric.value ?? 'NULL'}
-                        </b>
-                      </span>
-                    ))}
+        <MediaFrame
+          ref={frameRef}
+          src={project.cover_image}
+          alt=""
+          priority={priority}
+          frameData={{ 'data-case-frame': '' }}
+        >
+          {project.preview_image && (
+            <span className="case__reveal">
+              <MediaFrame src={project.preview_image} variant="bare" />
+              {metrics.length > 0 && (
+                <span className="case__readout" dir="ltr">
+                  <span className="case__readout-sql">
+                    SELECT metrics FROM projects WHERE id = {project.id};
                   </span>
-                )}
-              </span>
-            )}
-          </span>
-        </span>
+                  {metrics.map((metric) => (
+                    <span key={metric.label} className="case__readout-row">
+                      <span>{metric.label}</span>
+                      <b
+                        data-empty={
+                          metric.value === null || metric.value === undefined ? 'true' : undefined
+                        }
+                      >
+                        {metric.value ?? 'NULL'}
+                      </b>
+                    </span>
+                  ))}
+                </span>
+              )}
+            </span>
+          )}
+        </MediaFrame>
         <span className="case__scan" data-case-scan />
       </LocalizedLink>
 
@@ -119,29 +118,31 @@ export function CaseFile({ project, index }) {
             </>
           )}
         </p>
-        <h3 id={`case-${project.slug}`} className="case__title">
+        <Heading id={titleId} className="case__title">
           <LocalizedLink to={to} onClick={onOpen} className="case__link">
             {project.title}
           </LocalizedLink>
-        </h3>
-        <p className="case__summary">{project.summary}</p>
+        </Heading>
+        {project.summary && <p className="case__summary">{project.summary}</p>}
 
-        <dl className="case__fields">
-          {project.role && (
-            <div data-case-field>
-              <dt>{t('projects.role')}</dt>
-              <dd>{project.role}</dd>
-            </div>
-          )}
-          {project.technologies?.length > 0 && (
-            <div data-case-field>
-              <dt>{t('projects.tech')}</dt>
-              <dd dir="ltr" className="case__stack">
-                {project.technologies.map((tech) => tech.name).join(' · ')}
-              </dd>
-            </div>
-          )}
-        </dl>
+        {(project.role || project.technologies?.length > 0) && (
+          <dl className="case__fields">
+            {project.role && (
+              <div data-case-field>
+                <dt>{t('projects.role')}</dt>
+                <dd>{project.role}</dd>
+              </div>
+            )}
+            {project.technologies?.length > 0 && (
+              <div data-case-field>
+                <dt>{t('projects.tech')}</dt>
+                <dd dir="ltr" className="case__stack">
+                  {project.technologies.map((tech) => tech.name).join(' · ')}
+                </dd>
+              </div>
+            )}
+          </dl>
+        )}
 
         {metrics.length > 0 && (
           <dl className="case__metrics" aria-label={t('caseStudy.metrics')}>
@@ -160,10 +161,16 @@ export function CaseFile({ project, index }) {
           </dl>
         )}
 
-        <span className="case__open" aria-hidden="true">
+        <LocalizedLink
+          to={to}
+          onClick={onOpen}
+          className="case__open"
+          aria-describedby={titleId}
+          data-case-open
+        >
           {t('projects.open')}
-          <LuArrowUpRight className="case__open-icon" />
-        </span>
+          <LuArrowUpRight className="case__open-icon" aria-hidden="true" />
+        </LocalizedLink>
       </div>
     </article>
   );

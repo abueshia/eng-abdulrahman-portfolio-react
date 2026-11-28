@@ -953,8 +953,8 @@ html:has(.rv-dialog[open]) {
 }
 .contact__title {
   max-width: 24ch;
-  font: 700 clamp(1.85rem, 1.3rem + 2.2vw, 3.25rem) / 1.08 var(--ff-display);
-  letter-spacing: -0.03em;
+  font: var(--fw-title) var(--fs-title-section) / var(--lh-title) var(--ff-display);
+  letter-spacing: var(--ls-title);
   color: var(--text);
 }
 :root[lang='ar'] .contact__title {

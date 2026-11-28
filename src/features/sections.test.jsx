@@ -98,12 +98,16 @@ describe('Projects (database)', () => {
     const { container } = renderWithProviders(<ProjectsSection />, EN);
     await screen.findByText(projectsEn.data[0].title);
     const files = container.querySelectorAll('#projects article');
-    // No project is featured yet: topped up with the API's first three.
+    // The API's first three, in its order.
     expect(files).toHaveLength(3);
     const first = within(/** @type {HTMLElement} */ (files[0]));
-    expect(first.getByRole('link', { name: /.+/ }).getAttribute('href')).toBe(
+    // The title and "Open case file" are real links, both to the case study.
+    const links = first.getAllByRole('link');
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
       `/en/projects/${projectsEn.data[0].slug}`,
-    );
+      `/en/projects/${projectsEn.data[0].slug}`,
+    ]);
+    expect(first.getByRole('link', { name: 'Open case file' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'View all projects' })).toHaveAttribute(
       'href',
       '/en/projects',
