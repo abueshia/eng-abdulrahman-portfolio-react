@@ -685,6 +685,13 @@
   overflow-x: auto;
   list-style: none;
   scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+/* Items keep their natural width: the strip scrolls instead of squeezing
+   every tab until the labels spill over each other. */
+.routes__index li {
+  flex: none;
+  scroll-snap-align: start;
 }
 .routes__link {
   display: grid;
