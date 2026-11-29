@@ -1075,19 +1075,27 @@ html[data-scrolled='true'] .hero__cue {
    *               at it). Below 1 it ends on the portrait's shoulder, still
    *               behind it, so the depth sandwich holds with a smaller name.
    * --name-cap:   height cap, so short wide screens don't get a giant name.
+   * --name-clear: how far before the head's centre the first line stops, in
+   *               portrait heights (--portrait-h lives on the grid).
    * The uppercase Latin name read too heavy at full reach; Arabic keeps it.
+   * Arabic stops at the head's edge instead of its centre: on tall screens
+   * (no height cap) the head otherwise covers the final letter (ن), and
+   * "عبدالرحمن" reads cut. Half a head plus a hair of air, in portrait units,
+   * so the clearance holds at every viewport.
    */
   .hero {
     --head-at: 0.83;
     --name-indent: 2.85em;
     --name-reach: 0.86;
     --name-cap: 16svh;
+    --name-clear: 0;
   }
   :root[lang='ar'] .hero {
     --head-at: 0.62;
     --name-indent: 1.25em;
     --name-reach: 1;
     --name-cap: 21svh;
+    --name-clear: 0.09;
   }
   .hero__stage {
     height: 100svh;
@@ -1101,7 +1109,10 @@ html[data-scrolled='true'] .hero__cue {
   .hero-name {
     margin-top: clamp(0rem, 2vh, 1.5rem);
     font-size: min(
-      calc(100cqw * var(--head-at) * var(--name-reach) / var(--line-ratio)),
+      calc(
+        (100cqw * var(--head-at) * var(--name-reach) - var(--portrait-h) * var(--name-clear)) /
+          var(--line-ratio)
+      ),
       var(--name-cap)
     );
   }
