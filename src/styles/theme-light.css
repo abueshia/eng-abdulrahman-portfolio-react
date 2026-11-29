@@ -1,0 +1,178 @@
+/*
+ * Light theme polish ("Paper & Ink").
+ *
+ * Every rule here is scoped to [data-theme='light'], so the dark theme is
+ * untouched by construction. Colours come from tokens.css; this file only
+ * swaps glow for ink (layered shadows), thickens hairlines that vanish on
+ * paper and grades the portrait for daylight. Imported last so equal
+ * specificity wins over the section sheets; state rules (hover, aria-current,
+ * open) keep their higher specificity. No layout, motion or size changes.
+ */
+
+/* ── Hairlines: ink, a touch heavier ── */
+[data-theme='light'] .hero-name__line--last {
+  color: color-mix(in oklab, var(--text) 72%, transparent);
+}
+[data-theme='light'] .hero-name__ink {
+  filter: url('#hero-outline-ink');
+}
+@media (max-width: 63.999rem) {
+  [data-theme='light'] .hero-name__ink {
+    filter: url('#hero-outline-ink-thin');
+  }
+}
+[data-theme='light'] .text-outline,
+[data-theme='light'] .cs-next__ghost,
+[data-theme='light'] .case__index {
+  -webkit-text-stroke: 1.25px color-mix(in oklab, var(--text) 45%, var(--border-strong));
+}
+[data-theme='light'] .arch__outline {
+  stroke: color-mix(in oklab, var(--text) 40%, var(--border-strong));
+  stroke-width: 1.5;
+}
+[data-theme='light'] .arch__wire {
+  stroke: color-mix(in oklab, var(--text) 38%, var(--border-strong));
+  stroke-width: 1.6;
+}
+[data-theme='light'] .cst__ring {
+  stroke: color-mix(in oklab, var(--text) 30%, var(--border-strong));
+  stroke-width: 1.25;
+}
+[data-theme='light'] .gl__seg {
+  width: 2.5px;
+}
+[data-theme='light'] .gl__curve path {
+  stroke-width: 2.5;
+}
+[data-theme='light'] .trace__rail {
+  background: color-mix(in oklab, var(--text) 22%, var(--border));
+}
+[data-theme='light'] .trace__core {
+  box-shadow:
+    0 0 0 3px color-mix(in oklab, var(--trace-color) 22%, transparent),
+    0 2px 6px rgb(var(--ink-shadow) / 0.3);
+}
+[data-theme='light'] .contact__rule {
+  background: var(--text-dim);
+}
+
+/* ── Portrait: daylight grade, warm/cool rim, ink ground shadow ── */
+[data-theme='light'] .portrait__figure-inner picture {
+  filter: drop-shadow(0 0 0.5px rgb(110 26 6 / 0.35))
+    drop-shadow(calc(-12px * var(--dir-sign)) 28px 26px rgb(var(--ink-shadow) / 0.3));
+}
+[data-theme='light'] .portrait__img {
+  filter: saturate(1.02) contrast(1.07) brightness(1.01);
+}
+[data-theme='light'] .portrait__rim {
+  mix-blend-mode: soft-light;
+  opacity: 0.85;
+}
+[data-theme='light'] .portrait__frame-glass {
+  border-color: color-mix(in oklab, var(--text) 22%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    0 30px 60px -36px rgb(var(--ink-shadow) / 0.45);
+}
+[data-theme='light'] .portrait__badge > span {
+  border-color: color-mix(in oklab, var(--text) 18%, transparent);
+  background: color-mix(in oklab, var(--surface) 88%, transparent);
+  box-shadow: var(--shadow-sm);
+}
+[data-theme='light'] .portrait__badge--code > span {
+  background: none;
+  box-shadow: none;
+}
+
+/* ── Surfaces: paper cards with layered ink shadows ── */
+[data-theme='light'] .glass {
+  background: color-mix(in oklab, var(--surface) 90%, transparent);
+}
+[data-theme='light'] .hero-terminal__inner {
+  border-color: var(--border-strong);
+}
+[data-theme='light'] .code {
+  background: var(--surface);
+  border-color: var(--border-strong);
+}
+[data-theme='light']
+  :where(
+    .panel,
+    .route,
+    .query,
+    .case__metric,
+    .incident,
+    .cs__facts,
+    .cs-metrics,
+    .arch__figure,
+    .req__wire,
+    .reply__ls,
+    .reply__channel,
+    .routes__link,
+    .skills__tab,
+    .cs-stack__item,
+    .cs-links__item,
+    .case__open,
+    .reviews__arrow,
+    .gallery__step,
+    .gallery__thumb,
+    .lightbox__tool
+  ) {
+  box-shadow: var(--shadow-sm);
+}
+[data-theme='light'] :where(.pr, .review__card, .man) {
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+[data-theme='light'] :where(.panel, .route, .man, .incident, .query) {
+  background-color: color-mix(in oklab, var(--surface) 92%, transparent);
+}
+@media (hover: hover) {
+  [data-theme='light']
+    :where(.panel, .route, .review__card, .incident, .reply__channel, .routes__link):hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-md);
+  }
+}
+[data-theme='light'] .req__input {
+  background: var(--surface);
+  border-color: var(--border-strong);
+}
+[data-theme='light'] .req__input:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 22%, transparent);
+}
+
+/* ── Media frame, gallery, lightbox ── */
+[data-theme='light'] .media:not(.media--bare) {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+[data-theme='light'] .media--cover {
+  box-shadow: var(--shadow-elevated);
+}
+[data-theme='light'] .gallery__thumb[aria-current='true'] {
+  box-shadow:
+    0 0 0 2px var(--accent),
+    var(--shadow-sm);
+}
+[data-theme='light'] .lightbox::backdrop,
+[data-theme='light'] .rv-dialog::backdrop {
+  background: rgb(30 24 14 / 0.42);
+}
+[data-theme='light'] .lightbox__stage {
+  background: var(--bg-1);
+  box-shadow: var(--shadow-lg);
+}
+[data-theme='light'] .rv-dialog {
+  box-shadow: var(--shadow-lg);
+}
+
+/* ── Chrome: navbar and footer ── */
+[data-theme='light'] .nav-surface {
+  background: color-mix(in oklab, var(--surface) 96%, transparent);
+  box-shadow: 0 8px 24px -18px rgb(var(--ink-shadow) / 0.4);
+}
+[data-theme='light'] .foot {
+  border-top-color: var(--border-strong);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6);
+}

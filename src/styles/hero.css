@@ -289,9 +289,7 @@
 .cta--ember {
   color: var(--accent-contrast);
   background: var(--accent);
-  box-shadow:
-    0 0 0 1px var(--glow-accent),
-    0 12px 40px -10px var(--glow-accent);
+  box-shadow: var(--shadow-cta);
 }
 .cta__fill {
   position: absolute;

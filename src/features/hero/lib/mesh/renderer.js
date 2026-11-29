@@ -70,14 +70,23 @@ function readPalette() {
   const style = getComputedStyle(document.documentElement);
   const read = (/** @type {string} */ name, /** @type {RGB} */ fallback) =>
     parseColor(style.getPropertyValue(name).trim()) ?? fallback;
+  const num = (/** @type {string} */ name, /** @type {number} */ fallback) => {
+    const value = Number.parseFloat(style.getPropertyValue(name));
+    return Number.isFinite(value) && value > 0 ? value : fallback;
+  };
+  // Theme tokens (tokens.css --mesh-*): the dark values reproduce the
+  // original scene; paper gets darker ink, more opacity and heavier strokes.
   return {
     dark: document.documentElement.dataset.theme !== 'light',
-    ember: read('--accent', [255, 90, 54]),
-    ion: read('--secondary', [61, 220, 255]),
+    ember: read('--mesh-ember', [255, 90, 54]),
+    ion: read('--mesh-ion', [61, 220, 255]),
+    line: read('--mesh-line', [154, 163, 178]),
+    node: read('--mesh-node', [236, 238, 242]),
     ink: read('--text', [236, 238, 242]),
     muted: read('--text-muted', [154, 163, 178]),
-    dim: read('--text-dim', [92, 101, 117]),
     danger: read('--danger', [255, 77, 109]),
+    alpha: num('--mesh-alpha', 1),
+    stroke: num('--mesh-stroke', 1),
   };
 }
 
@@ -429,12 +438,10 @@ export function createMeshRenderer(canvas, input) {
         (1 + (light[a] + light[b]) * 0.9);
       if (alpha < 0.01) continue;
       const route = edge.kind === 'route';
-      ctx.strokeStyle = css(
-        fail > 0.5 ? palette.danger : route ? accent : palette.dark ? palette.muted : palette.dim,
-      );
-      alpha *= fail > 0.5 ? 0.55 : 1;
+      ctx.strokeStyle = css(fail > 0.5 ? palette.danger : route ? accent : palette.line);
+      alpha *= (fail > 0.5 ? 0.55 : 1) * palette.alpha;
       ctx.globalAlpha = Math.min(1, alpha);
-      ctx.lineWidth = route ? 1.2 : 0.8;
+      ctx.lineWidth = (route ? 1.2 : 0.8) * palette.stroke;
       if (route || fail > 0.5) {
         ctx.setLineDash(route ? [3, 7] : [2, 5]);
         ctx.lineDashOffset = animated ? -now * 0.02 : 0;
@@ -463,19 +470,17 @@ export function createMeshRenderer(canvas, input) {
       const local = node.station === station;
       const fail = failure(i);
       const flicker = fail > 0 && Math.random() < 0.08 ? 0.4 : 1;
-      const alpha = Math.min(1, pa[i] * (local ? 1 : 0.55) * calm * (1 + light[i] * 1.2) * flicker);
+      const alpha = Math.min(
+        1,
+        pa[i] * (local ? 1 : 0.55) * calm * (1 + light[i] * 1.2) * flicker * palette.alpha,
+      );
       const radius =
         (node.kind === 'hub' ? 3.4 : node.kind === 'service' ? 2.2 : 1.3) *
         ps[i] *
-        (1 + light[i] * 0.5);
+        (1 + light[i] * 0.5) *
+        (palette.dark ? 1 : 1.15);
       const color =
-        fail > 0.5
-          ? palette.danger
-          : local || node.kind === 'hub'
-            ? accent
-            : palette.dark
-              ? palette.ink
-              : palette.dim;
+        fail > 0.5 ? palette.danger : local || node.kind === 'hub' ? accent : palette.node;
       ctx.globalAlpha = alpha * (fail > 0.5 ? 0.6 : 1);
       ctx.fillStyle = css(color);
       ctx.beginPath();
@@ -483,7 +488,7 @@ export function createMeshRenderer(canvas, input) {
       ctx.fill();
       if (node.kind === 'hub') {
         ctx.strokeStyle = css(color);
-        ctx.lineWidth = 0.8;
+        ctx.lineWidth = 0.8 * palette.stroke;
         ctx.globalAlpha = alpha * 0.5;
         ctx.beginPath();
         ctx.arc(px[i], py[i], 9 * ps[i], 0, Math.PI * 2);
@@ -492,7 +497,7 @@ export function createMeshRenderer(canvas, input) {
       if (pulse[i] > 0.01) {
         const p = Math.min(1, pulse[i]);
         ctx.strokeStyle = css(accent);
-        ctx.lineWidth = 1;
+        ctx.lineWidth = palette.stroke;
         ctx.globalAlpha = p * 0.7 * calm;
         ctx.beginPath();
         ctx.arc(px[i], py[i], radius + (1 - p) * 26 * ps[i] + 3, 0, Math.PI * 2);
@@ -566,7 +571,7 @@ export function createMeshRenderer(canvas, input) {
     if (reveal > 0) {
       ctx.globalCompositeOperation = 'source-over';
       ctx.strokeStyle = css(requestColor);
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.6 * palette.stroke;
       for (let i = 1; i < trail.length; i += 1) {
         ctx.globalAlpha = (i / trail.length) * 0.5 * reveal;
         ctx.beginPath();
@@ -616,6 +621,15 @@ export function createMeshRenderer(canvas, input) {
     ctx.beginPath();
     ctx.arc(x, y, core, 0, Math.PI * 2);
     ctx.fill();
+    if (!palette.dark) {
+      // Paper has no additive light: an ink halo ring stands in for the glow.
+      ctx.globalAlpha = alpha * 0.35;
+      ctx.strokeStyle = ctx.fillStyle;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(x, y, core * 2.4, 0, Math.PI * 2);
+      ctx.stroke();
+    }
   }
 
   /** @param {number} now */

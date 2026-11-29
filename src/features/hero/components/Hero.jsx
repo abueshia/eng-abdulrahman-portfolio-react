@@ -50,6 +50,15 @@ export function Hero() {
           <feMorphology in="SourceGraphic" operator="dilate" radius="0.8" result="thick" />
           <feComposite in="thick" in2="SourceGraphic" operator="out" />
         </filter>
+        {/* Light theme: ink on paper needs a slightly heavier ring to hold. */}
+        <filter id="hero-outline-ink" x="-2%" y="-10%" width="104%" height="120%">
+          <feMorphology in="SourceGraphic" operator="dilate" radius="1.7" result="thick" />
+          <feComposite in="thick" in2="SourceGraphic" operator="out" />
+        </filter>
+        <filter id="hero-outline-ink-thin" x="-2%" y="-10%" width="104%" height="120%">
+          <feMorphology in="SourceGraphic" operator="dilate" radius="1.1" result="thick" />
+          <feComposite in="thick" in2="SourceGraphic" operator="out" />
+        </filter>
       </svg>
       <div className="hero__stage" data-hero-stage>
         <div className="hero__grid container-fluid">

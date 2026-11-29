@@ -53,38 +53,90 @@
   --grain-opacity: 0.05;
   --grid-line: rgb(255 255 255 / 0.035);
   --selection: rgb(255 90 54 / 0.32);
+
+  /* Theme-tuned layers. Dark values reproduce the original dark scene; only
+   * the light theme redefines them (see "Paper & Ink" below). */
+  --bg-paper: var(--bg-0);
+  --wash-accent: var(--glow-accent);
+  --wash-secondary: var(--glow-secondary);
+  --vignette-color: var(--bg-0);
+  --vignette-a: 0.85;
+  --shadow-cta: 0 0 0 1px var(--glow-accent), 0 12px 40px -10px var(--glow-accent);
+  --shadow-glow-accent: 0 0 0 1px var(--glow-accent), 0 10px 40px -8px var(--glow-accent);
+  --shadow-glow-secondary: 0 0 0 1px var(--glow-secondary), 0 10px 40px -8px var(--glow-secondary);
+  /* Service mesh (canvas) and ambient field (WebGL), read by their renderers. */
+  --mesh-line: var(--text-muted);
+  --mesh-node: var(--text);
+  --mesh-ember: var(--accent);
+  --mesh-ion: var(--secondary);
+  --mesh-alpha: 1;
+  --mesh-stroke: 1;
+  --field-ink: 1;
 }
 
 [data-theme='light'] {
   color-scheme: light;
 
-  /* "Paper & Ink": warm paper instead of clinical white. */
+  /* "Paper & Ink": warm paper instead of clinical white. --bg-0 stays the
+   * chrome colour (meta theme-color, pre-paint script); the page itself is a
+   * faint paper gradient (--bg-paper) with ink shadows instead of glow. */
   --bg-0: #f4f1ea;
   --bg-1: #ede9e0;
   --surface: #fbfaf6;
   --surface-2: #ffffff;
-  --border: #d9d3c7;
-  --border-strong: #c3bba9;
+  --border: #cec6b5;
+  --border-strong: #aaa08a;
 
   --text: #14161b;
-  --text-muted: #555b66;
-  --text-dim: #646972; /* ≥ 4.5:1 on every light surface (WCAG AA) */
+  --text-muted: #474c56;
+  --text-dim: #585d66; /* ≥ 5.4:1 on every light surface (WCAG AA) */
 
-  /* Darker brand shades so text-on-paper meets WCAG AA (>= 4.5:1). */
-  --accent: #c2310f;
-  --accent-strong: #a52508;
+  /* Darker brand shades so text-on-paper keeps AA even over the washes. */
+  --accent: #b52d0c;
+  --accent-strong: #9c2207;
   --accent-contrast: #fbfaf6;
-  --secondary: #086f91;
+  --secondary: #07678a;
   --signal: #0d7341; /* ≥ 4.5:1 on every light surface, code card included */
   --danger: #b4173a;
 
-  /* Light mode uses ink shadows rather than glow. */
-  --glow-accent: rgb(194 49 15 / 0.18);
-  --glow-secondary: rgb(8 111 145 / 0.16);
-  --shadow-elevated: 0 24px 50px -28px rgb(40 30 10 / 0.35), 0 0 0 1px rgb(20 22 27 / 0.06);
-  --grain-opacity: 0.07;
-  --grid-line: rgb(20 22 27 / 0.05);
-  --selection: rgb(194 49 15 / 0.2);
+  --glow-accent: rgb(181 45 12 / 0.2);
+  --glow-secondary: rgb(7 103 138 / 0.18);
+  --grain-opacity: 0.085;
+  --grid-line: rgb(20 22 27 / 0.06);
+  --selection: rgb(181 45 12 / 0.2);
+
+  /* Layered ink shadows (warm ink, never neutral grey). */
+  --ink-shadow: 38 28 12;
+  --shadow-sm:
+    0 1px 1px rgb(var(--ink-shadow) / 0.06), 0 2px 6px -2px rgb(var(--ink-shadow) / 0.12);
+  --shadow-md:
+    0 1px 2px rgb(var(--ink-shadow) / 0.07), 0 6px 14px -6px rgb(var(--ink-shadow) / 0.16),
+    0 18px 36px -20px rgb(var(--ink-shadow) / 0.22);
+  --shadow-lg:
+    0 1px 2px rgb(var(--ink-shadow) / 0.08), 0 10px 24px -10px rgb(var(--ink-shadow) / 0.2),
+    0 32px 64px -32px rgb(var(--ink-shadow) / 0.34);
+  --shadow-elevated: var(--shadow-lg), 0 0 0 1px rgb(20 22 27 / 0.05);
+  --shadow-cta:
+    0 0 0 1px rgb(110 26 6 / 0.35), 0 2px 3px rgb(var(--ink-shadow) / 0.16),
+    0 12px 24px -12px rgb(110 26 6 / 0.45);
+  --shadow-glow-accent: var(--shadow-cta);
+  --shadow-glow-secondary: 0 0 0 1px rgb(7 103 138 / 0.35), 0 10px 22px -12px rgb(7 60 80 / 0.4);
+
+  --bg-paper:
+    radial-gradient(120% 80% at 50% 0%, #f8f5ee 0%, transparent 60%),
+    linear-gradient(180deg, #f4f1ea 0%, #efeadf 100%);
+  --wash-accent: rgb(181 45 12 / 0.2);
+  --wash-secondary: rgb(7 103 138 / 0.19);
+  --vignette-color: rgb(92 66 30 / 0.14);
+  --vignette-a: 1;
+
+  --mesh-line: #2c3646;
+  --mesh-node: #1f2a3a;
+  --mesh-ember: #b52d0c;
+  --mesh-ion: #07678a;
+  --mesh-alpha: 1.75;
+  --mesh-stroke: 1.35;
+  --field-ink: 1.4;
 }
 
 /* Typography stacks are language-aware: Arabic gets Arabic-first families. */
@@ -182,8 +234,8 @@
   --font-serif: var(--ff-serif);
 
   --shadow-elevated: var(--shadow-elevated);
-  --shadow-glow: 0 0 0 1px var(--glow-accent), 0 10px 40px -8px var(--glow-accent);
-  --shadow-glow-ion: 0 0 0 1px var(--glow-secondary), 0 10px 40px -8px var(--glow-secondary);
+  --shadow-glow: var(--shadow-glow-accent);
+  --shadow-glow-ion: var(--shadow-glow-secondary);
 }
 
 @theme {

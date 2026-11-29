@@ -197,7 +197,7 @@ html[data-boot='play'] body::after {
   z-index: -2;
   overflow: hidden;
   pointer-events: none;
-  background: var(--bg-0);
+  background: var(--bg-paper);
 }
 .bg-layer__glow {
   position: absolute;
@@ -214,7 +214,7 @@ html[data-boot='play'] body::after {
   will-change: transform, opacity;
 }
 .bg-layer__glow--ember {
-  background: radial-gradient(closest-side, var(--glow-accent), transparent);
+  background: radial-gradient(closest-side, var(--wash-accent), transparent);
   transform: translate3d(
       calc(var(--ember-x) * 1vw * var(--dir-sign)),
       calc(var(--ember-y) * 1vh),
@@ -224,7 +224,7 @@ html[data-boot='play'] body::after {
   opacity: calc(var(--ember-a) * (0.7 + 0.4 * var(--daylight)));
 }
 .bg-layer__glow--ion {
-  background: radial-gradient(closest-side, var(--glow-secondary), transparent);
+  background: radial-gradient(closest-side, var(--wash-secondary), transparent);
   transform: translate3d(calc(var(--ion-x) * 1vw * var(--dir-sign)), calc(var(--ion-y) * 1vh), 0)
     scale(var(--ion-s));
   opacity: calc(var(--ion-a) * (0.7 + 0.4 * (1 - var(--daylight))));
@@ -253,8 +253,12 @@ html[data-boot='play'] body::after {
 .bg-layer__vignette {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 120% 90% at 50% 45%, transparent 55%, var(--bg-0) 100%);
-  opacity: 0.85;
+  background: radial-gradient(
+    ellipse 120% 90% at 50% 45%,
+    transparent 55%,
+    var(--vignette-color) 100%
+  );
+  opacity: var(--vignette-a);
 }
 /* Film grain: a pre-blended RGBA texture (no mix-blend-mode), only slightly
  * larger than the viewport (the jitter moves it by 4% at most), and still on

@@ -33,6 +33,7 @@ uniform vec3 uEmberCol;
 uniform vec3 uIonCol;
 uniform vec3 uBg;
 uniform float uLight;
+uniform float uInk;
 uniform float uDay;
 
 float hash(vec2 p) {
@@ -68,7 +69,7 @@ void main() {
   ion *= (0.55 + 0.7 * (1.0 - heat)) * (0.75 + 0.35 * (1.0 - uDay));
   float glow = exp(-pow(length(p - vec2(uPointer.x * aspect, uPointer.y)) / 0.3, 2.0)) * uPointerA;
   vec3 dark = uBg + uEmberCol * ember * 0.3 + uIonCol * ion * 0.24 + mix(uEmberCol, uIonCol, 0.5) * glow * 0.06;
-  vec3 light = uBg * (1.0 - (1.0 - uEmberCol) * ember * 0.16 - (1.0 - uIonCol) * ion * 0.14 - glow * 0.02);
+  vec3 light = uBg * (1.0 - ((1.0 - uEmberCol) * ember * 0.16 + (1.0 - uIonCol) * ion * 0.14 + glow * 0.02) * uInk);
   vec3 col = mix(dark, light, uLight);
   col += (hash(gl_FragCoord.xy + fract(uTime) * 61.0) - 0.5) / 160.0;
   gl_FragColor = vec4(col, 1.0);
@@ -151,13 +152,20 @@ export default function AmbientField({ scene, onActive }) {
       'uIonCol',
       'uBg',
       'uLight',
+      'uInk',
       'uDay',
     ]) {
       u[name] = gl.getUniformLocation(program, name);
     }
 
     const root = document.documentElement;
-    let colors = { ember: rgb('#ff5a36'), ion: rgb('#3ddcff'), bg: rgb('#07080b'), light: 0 };
+    let colors = {
+      ember: rgb('#ff5a36'),
+      ion: rgb('#3ddcff'),
+      bg: rgb('#07080b'),
+      light: 0,
+      ink: 1,
+    };
     const readColors = () => {
       const style = getComputedStyle(root);
       colors = {
@@ -165,6 +173,8 @@ export default function AmbientField({ scene, onActive }) {
         ion: rgb(style.getPropertyValue('--secondary')),
         bg: rgb(style.getPropertyValue('--bg-0')),
         light: root.dataset.theme === 'light' ? 1 : 0,
+        // Paper strength of the light masses (tokens.css --field-ink).
+        ink: Number.parseFloat(style.getPropertyValue('--field-ink')) || 1,
       };
     };
     readColors();
@@ -230,6 +240,7 @@ export default function AmbientField({ scene, onActive }) {
       gl.uniform3f(u.uIonCol, ...colors.ion);
       gl.uniform3f(u.uBg, ...colors.bg);
       gl.uniform1f(u.uLight, colors.light);
+      gl.uniform1f(u.uInk, colors.ink);
       gl.uniform1f(u.uDay, daylight);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
