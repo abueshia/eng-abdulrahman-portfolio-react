@@ -7,7 +7,7 @@ Live: <https://eng-abdulrahman-abu-eisha.vercel.app>
 The site is a React SPA that is **prerendered at build time** (static HTML for every page and language, then hydrated). Projects, experiences, testimonials, FAQs and both forms run on the Laravel REST API (fetched at build time, see [The Laravel API](#the-laravel-api-phase-7)); the remaining content is static data served by an in-app mock adapter with the same envelope.
 
 - Concept: *"The Visitor Is The Request"*. Scrolling moves an HTTP request through a live system, one station per section (`src/config/journey.js`).
-- Engineering rules, design system and phase history: [`AGENTS.md`](AGENTS.md) (Arabic).
+- Engineering rules, design system and phase history: [`AGENTS.md`](AGENTS.md).
 - SEO, structured data, Search Console and Core Web Vitals: [`SEO.md`](SEO.md), keyword map in [`SEO_KEYWORDS.md`](SEO_KEYWORDS.md).
 - What still needs real data before launch: [`TODO_REAL_DATA.md`](TODO_REAL_DATA.md) and `npm run data:todo`.
 
@@ -96,7 +96,7 @@ Deployment checklist:
 
 ## The Laravel API (phase 7)
 
-The contract is [`API_CONTRACT.md`](API_CONTRACT.md) (Arabic, full) and [`FRONTEND_HANDOFF.md`](FRONTEND_HANDOFF.md) (summary), both copied from the backend repository. The real responses in [`docs/api-fixtures/`](docs/api-fixtures/) are the only reference for data shapes.
+The contract is [`API_CONTRACT.md`](API_CONTRACT.md) (full) and [`FRONTEND_HANDOFF.md`](FRONTEND_HANDOFF.md) (summary), both copied from the backend repository. The real responses in [`docs/api-fixtures/`](docs/api-fixtures/) are the only reference for data shapes.
 
 **Live resources.** Five resources come from the API: `GET /projects` (all pages), `GET /projects/{slug}`, `GET /experiences`, `GET /testimonials`, `GET /faqs`, plus `POST /testimonials` and `POST /contact`. Each is switched on by `VITE_API_RESOURCES`; the transport (`services/api/axios-client.js`) sends a request to the API when its first path segment is live and to the mock adapter otherwise, in the same build. Every request carries `?lang=ar|en` and `Accept-Language`.
 

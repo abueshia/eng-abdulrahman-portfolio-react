@@ -1,97 +1,97 @@
-# دليل الوكلاء والمعمارية الهندسية (AGENTS.md)
+# Agents & Engineering Architecture Guide (AGENTS.md)
 
-هذا الملف هو المرجع الإلزامي لأي مطوّر أو وكيل ذكاء اصطناعي يعمل على مشروع البورتفوليو الشخصي لـ **م. عبدالرحمن أبو عيشة (Eng. Abdulrahman Abu Eisha)** — مهندس برمجيات Full-Stack (PHP 8.3 · Laravel · React · Clean Architecture/SOLID).
+This file is the mandatory reference for any developer or AI agent working on the personal portfolio project of **Eng. Abdulrahman Abu Eisha (م. عبدالرحمن أبو عيشة)** — Full-Stack Software Engineer (PHP 8.3 · Laravel · React · Clean Architecture/SOLID).
 
-**قرارات المالك الملزمة:** التهجئة المعتمدة للاسم هي **Abdulrahman Abu Eisha** فقط. الصورة المعتمدة هي `public/images/profile-cutout.png`. ملف CV واحد لكل اللغات تحت `public/cv/`. بيانات الملف الشخصي حقيقية. أي قيمة ناقصة ضرورية قبل النشر تُعلَّم بـ `TODO_REAL_DATA`، وأي ملف mock مؤقت لمورد لا يخدمه الـ API بعد يُعلَّم في رأسه بـ `MOCK_UNTIL_API`. المشاريع والخبرات والتوصيات والأسئلة الشائعة ونموذجا التواصل والمراجعة تأتي من الـ Laravel API الحقيقي (المرحلة 7)، والمرجع الوحيد لشكل بياناتها هو `docs/api-fixtures/` و`API_CONTRACT.md`. راجع `TODO_REAL_DATA.md` والأمر `npm run data:todo`. وتحسين محركات البحث أولوية قصوى (راجع `SEO.md`).
-
----
-
-## 1) الهوية البصرية ونظام التصميم (Ember × Ion)
-
-- **الفلسفة البصرية:** ثقافة الـ Terminal، هندسة النظم، والمعمارية النظيفة بأسلوب سينمائي فاخر على مستوى استوديوهات Awwwards (بعيداً عن القوالب الجاهزة أو التدرجات البنفسجية المبتذلة).
-- **الفكرة المركزية "The Visitor Is The Request" (إلزامية):** الموقع كله رحلة طلب HTTP داخل نظام حي، والتمرير هو حركة الطلب بين المحطات: Gateway (Hero) ← Observability (Stats) ← Auth (About) ← Services (Skills) ← Queue (Experience) ← Database (Projects) ← Endpoints (Services) ← Review (Testimonials) ← Man (FAQ) ← Request Builder (Contact) ← Response 201 (داخل Contact عند قنوات الرد). الـ Footer هو "Build Signature": البناء الذي خدم الاستجابة، وليس محطة على المسار.
-  - **محطة داخلية (`inner: true`):** محطة `response` لا تملك قسماً؛ قسم Contact يرسم عنصر `data-station="response" data-station-anchor="true"` بنفسه (على قنوات الرد، وليس على عنصر sticky لأن موضعه يتغير مع التمرير).
-  - **Observability محطة "tap" (`tap: true`):** المراقبة تشاهد الطلب وهو يمر ولا توجّهه. تظهر في الـ Route Trace بعلامة مفرغة متقطعة، ولها hub جانبي في الـ mesh، لكن التوجيه يتخطاها (`nextForwardStation`)، فسطر الـ Hero يبقى `forwarding → /auth`.
-  - المحطات معرّفة في `src/config/journey.js`، ومواضعها تُقاس من الـ DOM (`data-station-anchor`)، فالقسم المخفي يسقط من المسار تلقائياً.
-  - الأقسام الواقعة بين محطتين "في الطريق" وتأخذ محطة ما قبلها.
-  - نقطة Ember هي الطلب: تسافر مع الزائر في الـ Service Mesh وفي الـ Route Trace، وتتحول إلى Ion عند محطة الاستجابة.
-  - أي قسم جديد تُبنى لحظته المميزة على دور محطته في الرحلة.
-- **الإضاءة حسب وقت الزائر:** المتغير `--daylight` (من 0 ليلاً إلى 1 ظهراً) يميل بالإضاءة إلى Ion الباردة ليلاً وإلى Ember الدافئة نهاراً.
-- **اللوحة اللونية (Design Tokens في `src/styles/tokens.css`):**
-  - **Dark Mode (الافتراضي):** خلفيات عميقة بدرجة near-black باردة (`--bg-0: #07080b`, `--bg-1: #0c0e13`, `--surface: #12151c`) مع لون تمييز **Ember** (`--accent: #ff5a36` يمثل الباك إند والطلبات) ولون ثانوي **Ion** (`--secondary: #3ddcff` يمثل الفرونت إند والاستجابات) ولون إشارة (`--signal: #7cffb2`).
-  - **Light Mode ("Paper & Ink"):** ورق دافئ (`--bg-0: #f4f1ea`, `--surface: #fbfaf6`) وحبر داكن (`--text: #14161b`) مع درجات أغمق لـ Ember (`#b52d0c`) وIon (`#07678a`) لتحقيق تباين WCAG AA وظلال حبر بدلاً من التوهج.
-    - كل تحسينات الفاتح في tokens خاصة (`--bg-paper`، `--wash-*`، `--vignette-*`، `--shadow-sm/md/lg`، `--shadow-cta`، `--mesh-*`، `--field-ink`) قيمتها في الغامق تعيد نفس المشهد الأصلي حرفياً، وفي `src/styles/theme-light.css` (آخر ملف، كل قاعدة تحت `[data-theme='light']`). ممنوع تعديل قيمة مشتركة للفاتح بدون التأكد إن الغامق ما اتغيرش.
-    - الـ Service Mesh والـ AmbientField يقرآن ألوانهما وأوباسيتي وسُمك الخطوط من `--mesh-*`/`--field-ink` (ويتحدثان فوراً مع `subscribeTheme`). في الفاتح: خطوط حبر أغمق وأثقل، وهالة حبر بدل التوهج للحزم، والـ outline في اسم الـ Hero بفلتر أثقل (`#hero-outline-ink`). الـ Navbar بدون blur (قاعدة الأداء).
-  - **إدارة الثيم:** عبر خاصية `data-theme="dark|light"` على `<html>`، مع سكربت pre-paint في `index.html` يمنع وميض الثيم (FOUC). الأولوية: اختيار المستخدم الصريح في `localStorage` (`portfolio.theme`) ← الوضع الداكن `dark` (تفضيل النظام `prefers-color-scheme` لا يُستشار عمداً). التبديل ذري عبر `src/lib/theme.js` (إيقاف الانتقالات لإطار واحد وإبلاغ طبقات الـ canvas في نفس اللحظة).
-  - **اللغة:** الـ URL هو المصدر، و`/` عربي دائماً إلا إذا اختار الزائر الإنجليزية صراحةً (المفتاح `portfolio.lang` يُكتب عند التبديل فقط، لا عند مجرد زيارة `/en`).
-- **الخطوط (مستضافة ذاتياً عبر `@fontsource` مع `unicode-range`):**
-  - العناوين (Display): `Bricolage Grotesque Variable` (EN) / `Alexandria Variable` (AR).
-  - النصوص (Body): `Geist Variable` (EN) / `IBM Plex Sans Arabic` (AR).
-  - الكود والـ Terminal (Mono): `JetBrains Mono Variable`.
-  - الاقتباسات (Serif): `Instrument Serif Italic` (EN) / `Alexandria Variable` (AR).
+**Binding owner decisions:** The approved spelling of the name is **Abdulrahman Abu Eisha** only. The approved portrait image is `public/images/profile-cutout.png`. A single CV file for all languages lives under `public/cv/`. Personal profile data is real. Any missing value required before publishing is marked with `TODO_REAL_DATA`, and any temporary mock file for a resource not yet served by the API is marked in its header with `MOCK_UNTIL_API`. Projects, experiences, testimonials, FAQs, and the contact and review forms come from the real Laravel API (Phase 7), and the sole reference for their data shapes is `docs/api-fixtures/` and `API_CONTRACT.md`. See `TODO_REAL_DATA.md` and `npm run data:todo`. Search Engine Optimization (SEO) is a top priority (see `SEO.md`).
 
 ---
 
-## 2) اللغات والاتجاه (i18n & RTL/LTR)
+## 1) Visual Identity & Design System (Ember × Ion)
 
-- **العربية (`ar`, `dir="rtl"`) هي اللغة الافتراضية** وتعمل على المسار الجذري (`/`، `/projects/:slug`).
-- **الإنجليزية (`en`, `dir="ltr"`)** تعمل تحت البادئة `/en` (`/en`، `/en/projects/:slug`). وجود عنوان URL مستقل لكل لغة ضروري لصحة وسوم `hreflang` وSEO.
-- **منع النصوص الثابتة:** يُمنع كتابة أي نص واجهة ثابت داخل المكوّنات؛ جميع نصوص الواجهة تأتي من `src/i18n/locales/{ar,en}.json`، بينما المحتوى الديناميكي يأتي من طبقة البيانات.
-- **الخصائص المنطقية (Logical Properties):** استخدم فئات Tailwind المنطقية (`ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`, `text-start`, `text-end`) بدلاً من `left`/`right` لضمان عمل التصميم في الاتجاهين تلقائياً.
-- **خصوصية الخط العربي:** في العربية (`:root[lang='ar']`) يُلغى `letter-spacing` السالب أو الواسع حتى لا تتقطع الحروف المتصلة، ولا يُستخدم تقسيم الحروف (character split) على النصوص العربية أبداً (التقسيم في العربية يكون على مستوى الكلمات فقط).
+- **Visual philosophy:** Terminal culture, systems engineering, and clean architecture delivered in a cinematic, Awwwards-studio aesthetic (far removed from generic templates or cliché purple gradients).
+- **Core concept — "The Visitor Is The Request" (mandatory):** The entire site is an HTTP request journey through a living system, and scrolling moves the request across stations: Gateway (Hero) → Observability (Stats) → Auth (About) → Services (Skills) → Queue (Experience) → Database (Projects) → Endpoints (Services) → Review (Testimonials) → Man (FAQ) → Request Builder (Contact) → Response 201 (inside Contact at the reply channels). The Footer is the "Build Signature": the build that served the response, not a station on the route.
+  - **Inner station (`inner: true`):** The `response` station does not own a section; the Contact section renders its own `data-station="response" data-station-anchor="true"` element (on the reply channels, never on a sticky element because its position shifts during scroll).
+  - **Observability as a "tap" station (`tap: true`):** Observability observes the request as it passes without routing it. It appears in the Route Trace as a hollow dashed marker and has a side hub in the mesh, but forwarding skips over it (`nextForwardStation`), so the Hero status line remains `forwarding → /auth`.
+  - Stations are defined in `src/config/journey.js`, and their positions are measured from the DOM (`data-station-anchor`), so any hidden section drops off the route automatically.
+  - Sections positioned between two stations are "in transit" and inherit the preceding station.
+  - The Ember dot represents the request: it travels with the visitor through the Service Mesh and Route Trace, and turns into Ion at the response station.
+  - Any new section must build its signature moment around its station's role in the journey.
+- **Visitor time-of-day lighting:** The `--daylight` variable (from 0 at night to 1 at noon) shifts ambient lighting toward cool Ion at night and warm Ember during the day.
+- **Color palette (Design Tokens in `src/styles/tokens.css`):**
+  - **Dark Mode (default):** Deep cool near-black surfaces (`--bg-0: #07080b`, `--bg-1: #0c0e13`, `--surface: #12151c`) paired with an **Ember** primary accent (`--accent: #ff5a36`, representing backend and requests), an **Ion** secondary accent (`--secondary: #3ddcff`, representing frontend and responses), and a signal color (`--signal: #7cffb2`).
+  - **Light Mode ("Paper & Ink"):** Warm paper (`--bg-0: #f4f1ea`, `--surface: #fbfaf6`) and dark ink (`--text: #14161b`) with deeper Ember (`#b52d0c`) and Ion (`#07678a`) shades to meet WCAG AA contrast, using ink shadows instead of glow.
+    - All light-mode refinements live in dedicated tokens (`--bg-paper`, `--wash-*`, `--vignette-*`, `--shadow-sm/md/lg`, `--shadow-cta`, `--mesh-*`, `--field-ink`) whose dark-mode values reproduce the original dark scene verbatim, plus `src/styles/theme-light.css` (imported last, with every rule scoped under `[data-theme='light']`). Never modify a shared value for light mode without verifying dark mode is completely unchanged.
+    - Service Mesh and AmbientField read their colors, opacities, and stroke widths from `--mesh-*`/`--field-ink` (and update immediately via `subscribeTheme`). In light mode: darker, heavier ink lines, ink halos instead of glow for packets, and a heavier SVG filter (`#hero-outline-ink`) for the Hero name outline. The Navbar uses no blur (performance rule).
+  - **Theme management:** Driven by `data-theme="dark|light"` on `<html>`, with a pre-paint script in `index.html` to prevent FOUC. Priority order: explicit user choice in `localStorage` (`portfolio.theme`) → `dark` mode (`prefers-color-scheme` is intentionally not consulted). Switching is atomic via `src/lib/theme.js` (disabling transitions for one frame and notifying canvas layers in the same tick).
+  - **Language:** The URL is the source of truth; `/` is always Arabic unless the visitor explicitly chooses English (`portfolio.lang` is written only when toggling language, never merely upon visiting `/en`).
+- **Typography (self-hosted via `@fontsource` with `unicode-range`):**
+  - Display headings: `Bricolage Grotesque Variable` (EN) / `Alexandria Variable` (AR).
+  - Body text: `Geist Variable` (EN) / `IBM Plex Sans Arabic` (AR).
+  - Code & Terminal (Mono): `JetBrains Mono Variable`.
+  - Quotes (Serif): `Instrument Serif Italic` (EN) / `Alexandria Variable` (AR).
 
 ---
 
-## 3) المعمارية وهيكل المجلدات
+## 2) Languages & Directionality (i18n & RTL/LTR)
+
+- **Arabic (`ar`, `dir="rtl"`) is the default language** and runs at the root path (`/`, `/projects/:slug`).
+- **English (`en`, `dir="ltr"`)** runs under the `/en` prefix (`/en`, `/en/projects/:slug`). Having a distinct URL per language is required for valid `hreflang` tags and SEO.
+- **No hardcoded UI text:** Hardcoding any static UI string inside components is forbidden; all UI copy comes from `src/i18n/locales/{ar,en}.json`, while dynamic content comes from the data layer.
+- **Logical Properties:** Use Tailwind logical classes (`ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`, `text-start`, `text-end`) instead of `left`/`right` so layouts work automatically in both directions.
+- **Arabic typography rules:** Under Arabic (`:root[lang='ar']`), negative or wide `letter-spacing` is disabled so connected Arabic characters never break apart, and character splitting (`character split`) must never be used on Arabic text (Arabic splitting is word-level only).
+
+---
+
+## 3) Architecture & Folder Structure
 
 ```text
 src/
-  entry-server.jsx  مدخل الـ prerender (يعمل في Node وقت البناء فقط، ولا يُشحن للمتصفح)
+  entry-server.jsx  Prerender entry point (runs in Node at build time only; never shipped to the browser)
   app/            App.jsx · router.jsx (routes + createAppRouter) · query-client.js · prerender-state.js · RouteError.jsx · providers/{AppProviders.jsx, motion-features.js}
-  assets/         ملفات مولّدة يستوردها التطبيق (portrait/: صور AVIF/WebP + portrait.json · textures/grain.png)
+  assets/         Generated assets imported by the app (portrait/: AVIF/WebP images + portrait.json · textures/grain.png)
   components/
-    ui/           مكوّنات واجهة ذرية قابلة لإعادة الاستخدام (Button, LocalizedLink, Logo, Magnetic, SectionHeading, Seo, ErrorState, LineIcon, MediaFrame...)
-    layout/       غلاف التطبيق والطبقات العامة (RootLayout, Navbar, MobileMenu, Footer, PageTransition, ScrollManager, SmoothScroll, Section, SectionFx, ThemeToggle, LocaleSwitch, SoundToggle, BackgroundLayer, AmbientField, RouteTrace, GlobalFx)
-  features/       مجلد لكل ميزة يحتوي على components/ و hooks/ و lib/ و fx/ (وحدات GSAP الكسولة)
-    stats/        StatsSection (لوحة Observability) + lib/metrics (odometer وsparkline صادقة) + fx/StatsDirector
-    about/        AboutSection (بوابة AUTH وREADME وبطاقة الكود) + lib/profile-code (كلاس PHP من البيانات) + fx/AboutDirector
-    skills/       SkillsSection (التبويبات + الـ constellation) + lib/constellation + fx/SkillsDirector
+    ui/           Reusable atomic UI components (Button, LocalizedLink, Logo, Magnetic, SectionHeading, Seo, ErrorState, LineIcon, MediaFrame...)
+    layout/       Application shell and global layers (RootLayout, Navbar, MobileMenu, Footer, PageTransition, ScrollManager, SmoothScroll, Section, SectionFx, ThemeToggle, LocaleSwitch, SoundToggle, BackgroundLayer, AmbientField, RouteTrace, GlobalFx)
+  features/       One folder per feature containing components/, hooks/, lib/, and fx/ (lazy GSAP director modules)
+    stats/        StatsSection (Observability dashboard) + lib/metrics (odometer & truthful sparkline) + fx/StatsDirector
+    about/        AboutSection (AUTH gate, README, and code card) + lib/profile-code (data-driven PHP class) + fx/AboutDirector
+    skills/       SkillsSection (tabs + constellation) + lib/constellation + fx/SkillsDirector
     experience/   ExperienceSection (git log --graph) + lib/git-log + fx/ExperienceDirector
-    projects/     ProjectsSection (Case Files) + QueryConsole + CaseFile + CaseStudy + ArchitectureDiagram + Gallery (صورة رئيسية + شريط مصغّرات + lightbox) · hooks/{useProjects (كل الصفحات من الـ API، و`useHomeProjects` لأول 3), useCaseNavigation (View Transitions بمهلة ورجوع للتنقل العادي), useFlip} · lib/{filters, architecture} · fx/{ProjectsDirector, CaseStudyDirector}
+    projects/     ProjectsSection (Case Files) + QueryConsole + CaseFile + CaseStudy + ArchitectureDiagram + Gallery (main image + thumbnail strip + lightbox) · hooks/{useProjects (all pages from API, plus `useHomeProjects` for top 3), useCaseNavigation (View Transitions with timeout and fallback to standard navigation), useFlip} · lib/{filters, architecture} · fx/{ProjectsDirector, CaseStudyDirector}
     services/     ServicesSection (API Contracts, route:list) + lib/contract + fx/ServicesDirector
-    testimonials/ TestimonialsSection (Code Review) + CarouselEngine (embla كسول) + ReviewModal (نموذج "اكتب مراجعتك"، chunk كسول) + Avatar + Stars · lib/{review-schema, avatar, avatar-image (canvas), review-relay} + fx/TestimonialsDirector
-    faq/          FaqSection (man faq، `<details name>`) + fx/FaqDirector
-    contact/      ContactSection (HTTP Request Builder: react-hook-form + zod) + lib/{schema, relay (واتساب/بريد حين لا يوجد API في الإنتاج)} + fx/ContactDirector
-    intro/        BootSequence + boot-store (مراحل الـ Intro ومهام الجاهزية الحقيقية)
-    hero/         Hero ومكوّناته + fx/HeroDirector + lib/{mesh/graph, mesh/renderer, terminal, telemetry, portrait}
-    journey/      journey-store (تتبع موضع الطلب على مسار المحطات)
-  lib/            بنية تحتية بلا واجهة: create-store · idle · events · device (useDeviceTier) · gsap (كسول فقط) · use-director (لوحدات الـ director فقط) · hydrate-on-demand (whenNeeded) · theme · sound/{sfx, engine}
-  pages/          صفحات التطبيق المقسمة بـ React.lazy (HomePage, ProjectsPage, ProjectDetailsPage, NotFoundPage)
-  hooks/          خطافات عامة (useTheme, useLocale, useApiQuery, useSettings, useMediaQuery, useReducedMotion, usePointerFine, useInView, useScrollState, useSmoothScroll, useHydrated/useIdleReady, useMagnetic, usePointerParallax)
-  context/        سياقات React (ThemeContext, LocaleContext, lenis-context, head-context)
-  services/api/   client.js (unwrap/unwrapMapped/requestConfig بدون axios) · axios-client.js (كسول، يختار الـ API أو الـ mock لكل مورد) · http.js (واجهة كسولة + ذاكرة طلبات GET وقت البناء فقط) · endpoints.js · errors.js · rate-limit.js (Retry-After، كسول) + خدمات الموارد (*.service.js) + mappers/ (تحويل رد الـ API لشكل داخلي، chunk كسول) + محول البيانات الوهمية (mock/adapter.js, handlers.js, response.js)
-  data/mock/      بيانات ثابتة ثنائية اللغة ({ ar, en }) للموارد التي لا يخدمها الـ API بعد فقط (settings, services, stats, technologies, credentials)
-  i18n/           إعداد i18next (loadLocale/changeLocale: نصوص كل لغة chunk مستقل) وملفات الترجمة locales/{ar,en}.json · work.js + locales/work.{ar,en}.json (نصوص Projects/CaseStudy/Services) · sections.js + locales/sections.{ar,en}.json (نصوص Testimonials/FAQ/Contact/Footer)، وكلها تُشحن مع الـ chunks الكسولة
-  styles/         tokens.css · globals.css · fx.css (الطبقات العامة) · hero.css · sections.css (أقسام المرحلة 3) · work.css (Projects وCase Study وServices) · content.css (Testimonials وFAQ وContact وFooter) · theme-light.css (تحسينات الوضع الفاتح فقط) · fonts.js · index.css
-  utils/          cn.js (clsx فقط) · storage.js · motion.js · head.js (إدارة <head>) · structured-data.js (JSON-LD) · llms.js (/llms.txt)
-  config/         env.js (إعدادات الموقع) · api.js (رابط الـ API والموارد الحية والـ relay، لا يدخل الحزمة الأولية) · routes.js · navigation.js · journey.js (محطات الرحلة)
-  test/           setup.js · renderWithProviders.jsx · api-fixtures.js (يخدم ردود الـ API الحقيقية المسجلة للاختبارات)
-docs/api-fixtures/ ردود حقيقية من الـ Laravel API: المرجع الوحيد لشكل البيانات وأساس اختبارات الـ mapping
-scripts/          prerender.js (الصفحات الثابتة + sitemap + robots + llms.txt + resource hints) · verify-dist.js (فحص ما بعد البناء) · images.js (sharp) · bundle-report.js · real-data-report.js
+    testimonials/ TestimonialsSection (Code Review) + CarouselEngine (lazy embla) + ReviewModal ("اكتب مراجعتك" / "Write a review" form, lazy chunk) + Avatar + Stars · lib/{review-schema, avatar, avatar-image (canvas), review-relay} + fx/TestimonialsDirector
+    faq/          FaqSection (man faq, `<details name>`) + fx/FaqDirector
+    contact/      ContactSection (HTTP Request Builder: react-hook-form + zod) + lib/{schema, relay (WhatsApp/email fallback when no API exists in production)} + fx/ContactDirector
+    intro/        BootSequence + boot-store (Intro phases and real readiness tasks)
+    hero/         Hero & subcomponents + fx/HeroDirector + lib/{mesh/graph, mesh/renderer, terminal, telemetry, portrait}
+    journey/      journey-store (tracks request position along the station path)
+  lib/            Headless infrastructure: create-store · idle · events · device (useDeviceTier) · gsap (lazy only) · use-director (for director modules only) · hydrate-on-demand (whenNeeded) · theme · sound/{sfx, engine}
+  pages/          App pages code-split with React.lazy (HomePage, ProjectsPage, ProjectDetailsPage, NotFoundPage)
+  hooks/          Shared hooks (useTheme, useLocale, useApiQuery, useSettings, useMediaQuery, useReducedMotion, usePointerFine, useInView, useScrollState, useSmoothScroll, useHydrated/useIdleReady, useMagnetic, usePointerParallax)
+  context/        React contexts (ThemeContext, LocaleContext, lenis-context, head-context)
+  services/api/   client.js (unwrap/unwrapMapped/requestConfig without axios) · axios-client.js (lazy, selects real API or mock per resource) · http.js (lazy interface + build-time GET request cache only) · endpoints.js · errors.js · rate-limit.js (Retry-After, lazy) + resource services (*.service.js) + mappers/ (maps API responses to stable internal shapes, lazy chunk) + mock adapter (mock/adapter.js, handlers.js, response.js)
+  data/mock/      Static bilingual data ({ ar, en }) solely for resources not yet served by the API (settings, services, stats, technologies, credentials)
+  i18n/           i18next setup (loadLocale/changeLocale: each language's copy is a separate chunk) and translation files locales/{ar,en}.json · work.js + locales/work.{ar,en}.json (Projects/CaseStudy/Services copy) · sections.js + locales/sections.{ar,en}.json (Testimonials/FAQ/Contact/Footer copy), all shipped inside lazy chunks
+  styles/         tokens.css · globals.css · fx.css (global layers) · hero.css · sections.css (Phase 3 sections) · work.css (Projects, Case Study & Services) · content.css (Testimonials, FAQ, Contact & Footer) · theme-light.css (light-mode refinements only) · fonts.js · index.css
+  utils/          cn.js (clsx only) · storage.js · motion.js · head.js (<head> management) · structured-data.js (JSON-LD) · llms.js (/llms.txt)
+  config/         env.js (site configuration) · api.js (API URL, live resources, and relay config; kept out of initial bundle) · routes.js · navigation.js · journey.js (journey stations)
+  test/           setup.js · renderWithProviders.jsx · api-fixtures.js (serves recorded real API responses for tests)
+docs/api-fixtures/ Real responses captured from the Laravel API: sole reference for payload shapes and basis of mapping tests
+scripts/          prerender.js (static pages + sitemap + robots + llms.txt + resource hints) · verify-dist.js (post-build verification) · images.js (sharp) · bundle-report.js · real-data-report.js
 ```
 
 ---
 
-## 4) طبقة البيانات وعقد الـ Laravel API (قاعدة صارمة)
+## 4) Data Layer & Laravel API Contract (Strict Rule)
 
-1. **فصل صارم:** المكوّنات للعرض فقط، ولا تستورد من `src/data/mock` ولا تستدعي `axios` مباشرة. الجلب يتم عبر خطافات (`useApiQuery` / feature hooks) التي تستدعي خدمات `src/services/api/*.service.js`.
-2. **التبديل بين Mock والـ API الحقيقي لكل مورد في طبقة النقل (HTTP Transport):**
-   - `VITE_API_RESOURCES` (افتراضياً: `projects,experiences,testimonials,faqs,contact`) يحدد الموارد الحية. أي طلب أول جزء في مساره مورد حي يذهب إلى `VITE_API_URL`، والباقي إلى `mockAdapter` (chunk كسول) في نفس الـ build.
-   - إعدادات الـ API في `src/config/api.js` وليس `env.js`، لأن الكود الكسول فقط يحتاجها. ويُقرأ كل متغير بالاسم (`import.meta.env.VITE_X`)، ولا يُقرأ `import.meta.env` ككائن، حتى لا تنسخ Vite كل الـ env في الحزمة الأولية.
-   - **طبقة الـ mapping (إلزامية):** كل خدمة لمورد حي تمرر الرد عبر mapper في `services/api/mappers/` (chunk كسول واحد) يعيد شكلاً داخلياً ثابتاً. المكوّنات لا تعرف أسماء حقول الـ API أبداً، وأي تغيير في الـ API يُعالج في الـ mapper واختباره (`mappers.test.js` على الـ fixtures الحقيقية).
-   - الموارد الحية بلا بيانات mock: الاختبارات تعمل بـ `VITE_API_RESOURCES=''` وتخدم الـ fixtures الحقيقية عبر `registerMockRoutes` (`src/test/api-fixtures.js`)، فلا تلمس الشبكة.
-3. **غلاف الاستجابة الموحد (Laravel Envelope):**
-   جميع المسارات تُرجع الغلاف:
+1. **Strict separation:** Components are purely presentational; they never import from `src/data/mock` or call `axios` directly. Data fetching goes through hooks (`useApiQuery` / feature hooks) that call `src/services/api/*.service.js`.
+2. **Per-resource Mock vs. Real API switching in the HTTP transport layer:**
+   - `VITE_API_RESOURCES` (default: `projects,experiences,testimonials,faqs,contact`) declares the live resources. Any request whose first path segment matches a live resource goes to `VITE_API_URL`, while all others route to `mockAdapter` (lazy chunk) within the same build.
+   - API configuration lives in `src/config/api.js` rather than `env.js`, because only lazy code needs it. Read every environment variable individually by name (`import.meta.env.VITE_X`) and never read `import.meta.env` as an object, so Vite does not inline all env vars into the initial bundle.
+   - **Mandatory mapping layer:** Every service for a live resource pipes its response through a mapper in `services/api/mappers/` (a single lazy chunk) that returns a stable internal shape. Components must never know API field names; any API schema change is handled in the mapper and its test (`mappers.test.js` against real fixtures).
+   - Live resources have no mock data files: tests run with `VITE_API_RESOURCES=''` and serve the real fixtures via `registerMockRoutes` (`src/test/api-fixtures.js`), keeping tests completely offline.
+3. **Unified Laravel Response Envelope:**
+   All endpoints return the envelope:
    ```json
    {
      "code": 200,
@@ -101,427 +101,427 @@ scripts/          prerender.js (الصفحات الثابتة + sitemap + robots
      "pagination": { "current_page": 1, "per_page": 9, "total_items": 14, "total_pages": 2 }
    }
    ```
-   وتفك الدالة `unwrap()` هذا الغلاف وتحوّل أي خطأ (بما فيه `422` و`404` و`429`) إلى كائن `ApiError` موحد (`isValidation`، `isNotFound`، `isRateLimited`، `isNetwork`). والـ mapper يحوّل ترقيم الـ API إلى `{ current_page, per_page, total, last_page }`. أخطاء 404-route و429 و500 تأتي بشكل Laravel الافتراضي `{ message }` بدون `code`.
-4. **اللغة في الطلبات:** كل طلب يمرر `?lang=ar|en` وترويسة `Accept-Language`، ومفتاح التخزين المؤقت في TanStack Query يتضمن اللغة النشطة دائماً.
-5. **المحتوى الحقيقي من الـ API:** منطق `is_sample` وشارات "نموذجي" حُذفت. كل مشروع من الـ API عمل حقيقي: صفحته `index, follow` وداخل الـ sitemap (`lastmod` = `completed_at`) ولها JSON-LD من نوع CreativeWork. المقاييس كما يرسلها الـ API فقط (حالياً `[]`)، ولا أرقام مخترعة. و`npm run data:todo` يفشل إذا كان قسم ظاهر لا مورده حي ولا له mock، أو إذا كان نموذج لا يصل لأحد.
-   - **البناء يفشل عند فشل الـ API:** أي طلب فاشل وقت التوليد (شبكة، 5xx، 429، غلاف غير صالح) يوقف البناء برسالة فيها الطلب الفاشل. ممنوع توليد صفحات فارغة أو الرجوع للـ mock بصمت. 404 لـ slug غير موجود هو الفشل الوحيد المتوقع.
-   - الطلبات المتطابقة وقت البناء تُرسل مرة واحدة (الحد 120 قراءة في الدقيقة لكل IP، والـ build على Vercel IP واحد).
-6. **النموذجان (`POST /contact` و`POST /testimonials`):** بحقول العقد كما هي (`API_CONTRACT.md` §5 و§7). المراجعة `multipart/form-data` والنصوص تحت مفتاح لغة الصفحة (`name[ar]`، `description[ar]`…) مع `rating` و`project_id` و`image` و`consent` و`locale`. الـ honeypot هو `website`: إن امتلأ يظهر النجاح ولا يُرسل شيء، و`hp` لا يُرسل أبداً (الـ API يرفضه). بعد `201` تظهر رسالة التأكيد الإلزامية، وأخطاء `422` على حقولها (`name.ar` على حقل الاسم)، و`429` "حاول بعد قليل"، وخطأ الشبكة أو الخادم مع Retry، ولا يضيع ما كتبه الزائر أبداً. القائمة (`GET /testimonials`) تعرض المعتمد فقط، وممنوع إظهار مراجعة جديدة فوراً. الـ relay إلى واتساب يعمل فقط إذا لم يكن المورد حياً.
-7. **إظهار/إخفاء الأقسام:** يعتمد كل قسم في الصفحة الرئيسية على `<Section id="...">` الذي يقرأ `settings.sections_visibility[id]`. والقسم المخفي يُحذف أيضاً من التنقل (`useNavItems`) ومن الـ FAQPage ومن `llms.txt`.
+   `unwrap()` unpacks this envelope and normalizes any error (including `422`, `404`, and `429`) into a unified `ApiError` object (`isValidation`, `isNotFound`, `isRateLimited`, `isNetwork`). The mapper converts API pagination into `{ current_page, per_page, total, last_page }`. 404-route, 429, and 500 errors arrive in Laravel's default `{ message }` shape without `code`.
+4. **Locale in requests:** Every request sends `?lang=ar|en` and the `Accept-Language` header, and TanStack Query cache keys always include the active locale.
+5. **Real content from the API:** `is_sample` logic and `"نموذجي"` ("Sample") badges were removed. Every project returned by the API is real work: its page is `index, follow`, included in the sitemap (`lastmod` = `completed_at`), and outputs `CreativeWork` JSON-LD. Metrics are displayed strictly as returned by the API (currently `[]`), with no fabricated numbers. `npm run data:todo` fails if a visible section has neither a live resource nor mock data, or if a form does not reach anyone.
+   - **Build fails on API failure:** Any failed request during prerendering (network error, 5xx, 429, invalid envelope) aborts the build with a message naming the failed request. Generating empty pages or silently falling back to mocks is forbidden. A 404 for a nonexistent slug is the only expected failure.
+   - Identical GET requests during build time are deduplicated and sent only once (rate limit is 120 reads/minute per IP, and Vercel builds run from a single IP).
+6. **The two forms (`POST /contact` and `POST /testimonials`):** Strictly follow the contract fields (`API_CONTRACT.md` §5 and §7). Reviews submit as `multipart/form-data` with text fields keyed under the page locale (`name[ar]`, `description[ar]`, …) alongside `rating`, `project_id`, `image`, `consent`, and `locale`. The honeypot field is `website`: if filled, show success and send nothing; `hp` is never sent (the API rejects it). On `201`, display the mandatory confirmation message; map `422` errors onto their fields (`name.ar` maps to the name field); show `"حاول بعد قليل"` ("Try again shortly") on `429`; offer Retry on network or server errors; and never discard what the visitor typed. The list (`GET /testimonials`) shows approved reviews only, and newly submitted reviews must never appear immediately. The WhatsApp relay activates only when the resource is not live.
+7. **Section visibility toggling:** Every homepage section relies on `<Section id="...">`, which reads `settings.sections_visibility[id]`. Hidden sections are also omitted from navigation (`useNavItems`), `FAQPage` JSON-LD, and `llms.txt`.
 
 ---
 
-## 5) التوليد المسبق (Prerender/SSG) وتحسين محركات البحث (قاعدة صارمة)
+## 5) Prerendering (SSG) & SEO (Strict Rule)
 
-التفاصيل الكاملة في `SEO.md`، وهذه هي القواعد الملزمة للكود:
+Full details live in `SEO.md`; the following rules are binding in code:
 
-1. **`npm run build` يولّد صفحات ثابتة:** بناء العميل ← بناء `src/entry-server.jsx` للخادم ← `scripts/prerender.js` يكتب `dist/<path>/index.html` لكل مسار ولكل لغة، بالإضافة إلى `404.html` و`sitemap.xml` و`robots.txt`. الأمر `npm run build:spa` يبني العميل فقط.
-2. **كل ما يُعرض في الصفحة يجب أن يعمل في Node:** يُمنع استخدام `window`/`document`/`localStorage` أثناء الـ render. هذه الواجهات مكانها داخل `useEffect` أو معالجات الأحداث أو دوال محمية بـ `typeof window`. واستعلامات الوسائط تمر عبر `useMediaQuery` (له server snapshot).
-3. **الصفحات لا تحتاج كوداً خاصاً بالـ SSR:** أي استعلام عبر `useApiQuery` يُجلب تلقائياً وقت التوليد ويُحقن في الصفحة (`window.__PRERENDER__`)، ثم يعمل العميل عليه `hydrate` ببيانات مطابقة.
-4. **`<Seo>` واحد لكل صفحة:** هو المصدر الوحيد للـ `<title>` والوصف والـ canonical والـ hreflang والـ Open Graph والـ JSON-LD (عبر الخاصية `jsonLd`). تُبنى الوسوم بدوال نقية في `src/utils/head.js`. لا تُستخدم `react-helmet-async`، ولا يُكتب أي وسم `<head>` يدوياً.
-5. **حالة الثيم:** القيمة على `<html data-theme>` هي المصدر، وتُقرأ عبر `useSyncExternalStore` (القيمة على الخادم `dark`). يُمنع الكتابة فوق `data-theme` أثناء الـ hydration.
-6. **التحقق:** `src/entry-server.test.jsx` يختبر مخرجات التوليد، و`src/app/hydration.test.jsx` يفشل عند أي hydration mismatch. وأي ميزة جديدة لا تُعتبر منتهية قبل نجاح `npm run build`.
-7. **حالة الصفحة (`status`):** الـ prerender يأخذ الحالة من `<Seo status>` (صفحة 404 فقط تمرر `status={404}`)، وليس من `noindex`. لذلك صفحة نموذجية `noindex` تبقى صفحة 200 حقيقية.
-8. **محتوى HTML من الـ API:** المدونة حُذفت. لو عادت، أو ظهر أي حقل HTML من الـ API، يُعقَّم داخل الـ query نفسه وقت التوليد (DOMPurify بقائمة سماح) قبل العرض. يُمنع عرض HTML خام.
-9. **النشر:** المحتوى يُثبَّت وقت البناء، فأي نشر من Laravel يجب أن يستدعي Vercel Deploy Hook لإعادة البناء.
-10. **الـ Intro والطبقات العميلة لا تدخل الـ HTML المولّد أبداً:** تُركَّب بعد الـ hydration فقط (`useHydrated` / `useIdleReady`).
-   - الاسم والعنوان ونص الـ Hero والصورة كلها في الـ HTML، ويختبر ذلك `entry-server.test.jsx`.
-   - الـ LCP هو نص الاسم: يُرسم مع أول رسم تحت غطاء الـ Intro، ولا يُخفى بـ `opacity` قبل ذلك.
-   - أي قيمة تعتمد على المتصفح (الوقت، اللغة الزمنية، قياسات الأداء) تُملأ بعد التركيب في مكان محجوز مسبقاً، فلا يحدث hydration mismatch ولا layout shift.
-11. **Resource hints:** `scripts/prerender.js` يقرأ manifest الـ Vite ويضيف:
-   - `modulepreload` لـ chunk الصفحة ولـ chunk نصوص لغة الصفحة، فلا ينتظر الـ hydration سلسلة طلبات.
-   - `preload` لخط العرض الخاص بلغة الصفحة (خط الاسم).
+1. **`npm run build` generates static pages:** client build → server build of `src/entry-server.jsx` → `scripts/prerender.js` writes `dist/<path>/index.html` for every route and locale, plus `404.html`, `sitemap.xml`, and `robots.txt`. `npm run build:spa` builds the client bundle only.
+2. **Everything rendered in a page must run in Node:** Using `window`/`document`/`localStorage` during render is forbidden. Those APIs belong inside `useEffect`, event handlers, or functions guarded by `typeof window`. Media queries must go through `useMediaQuery` (which provides a server snapshot).
+3. **Pages need no SSR-specific code:** Any query made via `useApiQuery` is automatically fetched during prerendering, serialized into the HTML (`window.__PRERENDER__`), and hydrated on the client with identical data.
+4. **One `<Seo>` per page:** It is the sole source of `<title>`, description, canonical, `hreflang`, Open Graph, and JSON-LD (via the `jsonLd` prop). Tags are constructed by pure functions in `src/utils/head.js`. Do not use `react-helmet-async`, and never write `<head>` tags manually.
+5. **Theme state:** The attribute on `<html data-theme>` is the source of truth and is read via `useSyncExternalStore` (server snapshot is `dark`). Overwriting `data-theme` during hydration is forbidden.
+6. **Verification:** `src/entry-server.test.jsx` verifies prerender output, and `src/app/hydration.test.jsx` fails on any hydration mismatch. No feature is considered complete until `npm run build` succeeds.
+7. **Page status (`status`):** The prerenderer takes the HTTP status from `<Seo status>` (only the 404 page passes `status={404}`), not from `noindex`. Therefore, a `noindex` sample page remains a true 200 page.
+8. **HTML content from the API:** The blog was removed. If it returns—or if any HTML field is introduced from the API—it must be sanitized inside the query itself during prerendering (DOMPurify with an allowlist) before rendering. Rendering raw HTML is forbidden.
+9. **Deployment:** Content is baked at build time, so any publish action from Laravel must trigger the Vercel Deploy Hook to rebuild.
+10. **The Intro and client-only layers never enter prerendered HTML:** They mount only after hydration (`useHydrated` / `useIdleReady`).
+    - The name, title, Hero copy, and portrait are all present in the HTML, verified by `entry-server.test.jsx`.
+    - The LCP element is the name text: it paints on first paint beneath the Intro curtain and is never hidden with `opacity` beforehand.
+    - Any browser-dependent value (local clock, time locale, performance metrics) fills in after mount inside pre-reserved space so neither hydration mismatch nor layout shift occurs.
+11. **Resource hints:** `scripts/prerender.js` reads the Vite manifest and injects:
+    - `modulepreload` for the page chunk and the page's active-locale copy chunk, avoiding a request waterfall before hydration.
+    - `preload` for the page locale's display font (the name font).
 
-   ثم يحذف الـ manifest من `dist/`، ويكتب `llms.txt`، ثم يتحقق `scripts/verify-dist.js` من المخرجات كلها.
-
----
-
-## 6) فلسفة الحركة (إلزامية لكل المراحل)
-
-1. **لكل حركة سبب ووزن:** لا fade-in عادي ولا حركة خطية.
-   - كل حركة تستخدم مفردات الـ easing المشتركة:
-     - `ember`: وصول ثقيل واستقرار طويل.
-     - `shutter`: توقف ثم انفتاح حاسم.
-     - `snap`: استجابة سريعة.
-     - `drift`: حركة محيطية بطيئة.
-     - `weight`: جسم ثقيل يتجاوز قليلاً ثم يستقر.
-   - مصادرها: `src/utils/motion.js` لـ motion، و`src/lib/gsap.js` لـ GSAP، و`tokens.css` لـ CSS. يُمنع اختراع easing خارجها.
-2. **لكل قسم لحظة مميزة (signature moment)** تُحَس أثناء التمرير ومرتبطة بدور محطته في الرحلة.
-   - لحظة الـ Hero هي "البوابة تقبل الطلب": تثبيت مع scrub.
-   - الاسم ينشق وحروفه تتباعد، والصورة تتراجع وحلقاتها تنفتح.
-   - سطر الإرسال `GET / → 200 OK · forwarding → /auth` يُفك تشفيره، وكاميرا الـ mesh تبدأ تتبع الطلب.
-3. **التمرير هو المخرج السينمائي:** pinning وscrub وأقسام أفقية وكشف بالـ clip-path وتحوّل إضاءة الخلفية بين المحطات.
-4. **لا حركة تظهر عند الدخول ثم تموت:** كل حركة مستمرة مرتبطة بالتمرير أو المؤشر أو الحالة. أمثلة:
-   - فك تشفير الحرف عند المرور عليه.
-   - ميل الـ marquee مع سرعة التمرير.
-   - عدسة الـ x-ray على الصورة.
-
-   الاستثناء الوحيد هو تسليم الـ Intro لأنيميشن الاسم.
-5. **التباين:** لحظات هادئة ثم لحظة قوية، ولا يتحرك كل شيء معاً.
-6. **تفاصيل حية:** magnetic، ضوء يتبع المؤشر، tilt بحد أقصى 6°، grain، وparallax بطبقات عمق `--d`.
-7. **ملكية الحركة:** لا تُحرَّك نفس الخاصية على نفس العنصر بنظامين.
-   - **GSAP:** الحركة المرتبطة بالتمرير (ScrollTrigger) والتسلسلات المصمَّمة (timelines وSplitText وScrambleText).
-     - يُستورد فقط من وحدات "director" الكسولة (`features/*/fx/*Director.jsx`) عبر `@/lib/gsap`.
-     - لا يدخل الحزمة الأولية أبداً.
-   - **motion:** حركات حالة React (mount/unmount، فتح/إغلاق، فلاتر، انتقالات الصفحات). ميزاته تُحمَّل غير متزامنة عبر `LazyMotion`.
-   - **CSS:** الـ hover والـ focus والحلقات المحيطية (grain، الحلقات، الـ marquee).
-   - **rAF مباشر:** حلقات المؤشر والـ canvas. تكتب متغيرات CSS أو ترسم على الـ canvas، بدون أي re-render في React.
-   - عند الحاجة لنظامين على نفس الشيء يُضاف غلاف: الخارجي لنظام والداخلي للآخر. مثال الصورة:
-     - `.portrait` للتمرير.
-     - `.portrait__settle` للدخول.
-     - `.portrait__tilt` و`.portrait__layer` للـ CSS.
-8. **الأداء جزء من التصميم:**
-   - الحركة على transform وopacity وclip-path فقط.
-   - الطبقات الثقيلة تُحمَّل بعد أول رسم (`useIdleReady`) وتتوقف عند إخفاء التبويب.
-   - تخضع لـ `useDeviceTier()` (`high`/`mid`/`low`) ولحارس الـ FPS، الذي يخفض الجودة تلقائياً ثم يكتفي بإطار ثابت.
-9. **تقليل الحركة (`prefers-reduced-motion`):** نسخة هادئة كاملة مع بقاء كل المحتوى:
-   - بدون director وبدون scrub أو pin.
-   - الـ mesh إطار ثابت.
-   - الـ Intro يتلاشى في 400ms.
-   - بدون Lenis، و`<MotionConfig reducedMotion="user">`.
-10. **الأجهزة اللمسية:** أي تفاعل يعتمد على الماوس (Magnetic، Tilt، فك التشفير عند المرور) يُحصر عبر `usePointerFine()` أو `@custom-variant pointer-fine`، ويُستبدل على اللمس بانجراف ذاتي هادئ وparallax مرتبط بالتمرير.
+    It then deletes the manifest from `dist/`, writes `llms.txt`, and `scripts/verify-dist.js` validates all build artifacts.
 
 ---
 
-## 7) بنية الـ Hero والطبقات العامة
+## 6) Motion Philosophy (Mandatory Across All Phases)
+
+1. **Every motion has intent and weight:** No generic fade-ins and no linear motion.
+   - Every animation uses the shared easing vocabulary:
+     - `ember`: heavy arrival with a long settle.
+     - `shutter`: brief hold followed by a decisive opening.
+     - `snap`: crisp, immediate response.
+     - `drift`: slow ambient motion.
+     - `weight`: heavy body that slightly overshoots before settling.
+   - Sources: `src/utils/motion.js` for motion, `src/lib/gsap.js` for GSAP, and `tokens.css` for CSS. Inventing ad-hoc easings outside these is forbidden.
+2. **Every section has a signature moment** felt while scrolling and tied to its station's role in the journey.
+   - The Hero's moment is "The Gateway Accepts the Request": pinned with scrub.
+   - The name splits and its characters spread apart while the portrait recedes and its rings open.
+   - The dispatch line `GET / → 200 OK · forwarding → /auth` scrambles into view, and the mesh camera begins tracking the request.
+3. **Scroll is the cinematographer:** Pinning, scrubbing, horizontal sections, `clip-path` reveals, and background lighting transitions between stations.
+4. **No enter-and-die animations:** Every animation stays alive—bound to scroll, pointer, or state. Examples:
+   - Character scramble on hover.
+   - Marquee skew driven by scroll velocity.
+   - X-ray lens on the portrait.
+
+   The sole exception is the Intro handoff into the Hero name animation.
+5. **Contrast:** Quiet moments followed by a bold beat; never animate everything at once.
+6. **Living details:** Magnetic pulls, pointer-following light, tilt capped at 6°, film grain, and `--d` depth-layered parallax.
+7. **Motion ownership:** Never animate the same property on the same element with two systems.
+   - **GSAP:** Scroll-driven motion (ScrollTrigger) and choreographed sequences (timelines, SplitText, ScrambleText).
+     - Imported only inside lazy "director" modules (`features/*/fx/*Director.jsx`) via `@/lib/gsap`.
+     - Never enters the initial bundle.
+   - **motion:** React state transitions (mount/unmount, open/close, filters, page transitions). Features load asynchronously via `LazyMotion`.
+   - **CSS:** Hover/focus states and ambient loops (grain, orbital rings, marquee).
+   - **Direct rAF:** Pointer tracking and canvas loops. Write CSS custom properties or draw on canvas with zero React re-renders.
+   - When two systems must act on the same visual element, introduce wrapper layers: outer for one system, inner for the other. Example (portrait):
+     - `.portrait` for scroll.
+     - `.portrait__settle` for entrance.
+     - `.portrait__tilt` and `.portrait__layer` for CSS.
+8. **Performance is part of design:**
+   - Animate `transform`, `opacity`, and `clip-path` only.
+   - Heavy layers load after first paint (`useIdleReady`) and pause when the tab is hidden.
+   - Governed by `useDeviceTier()` (`high`/`mid`/`low`) and an FPS guard that degrades quality automatically before falling back to a static frame.
+9. **Reduced motion (`prefers-reduced-motion`):** A complete, calm experience with all content intact:
+   - No directors, no scrub, and no pin.
+   - The mesh renders a single static frame.
+   - The Intro fades out in 400ms.
+   - No Lenis, and `<MotionConfig reducedMotion="user">`.
+10. **Touch devices:** Any mouse-dependent interaction (Magnetic, Tilt, hover scramble) is gated behind `usePointerFine()` or `@custom-variant pointer-fine`, and replaced on touch with subtle autonomous drift and scroll-linked parallax.
+
+---
+
+## 7) Hero Architecture & Global Layers
 
 - **`features/intro/`:**
-  - `BootSequence.jsx`: portal يعمل بـ WAAPI فقط، مرة واحدة لكل جلسة وعلى الصفحة الرئيسية فقط.
-  - `boot-store.js`: المراحل `off → pending → running → revealing → done`، ومهام الجاهزية الحقيقية (الخطوط، فك ترميز الصورة، بيانات settings، chunks الـ director والـ mesh)، بحد أدنى 2.5 ثانية وأقصى 4 ثوانٍ.
-  - سكربت الـ pre-paint يضع `data-boot="play"` فيظهر غطاء CSS حتى يتسلّم React.
-  - الخروج: الأسطر تنهار إلى خط Ember، ثم شق كاميرا (clip-path)، وفي نفس اللحظة تبدأ أنيميشن الاسم.
-- **`features/hero/components/`** (كلها prerendered ما عدا الطبقات الكسولة):
-  - `Hero`: التكوين.
-  - `HeroName`: الـ `<h1>` وطبقات العمق. السطر الأول z1 خلف الصورة، والصورة z2، والسطر الثاني z3 أمامها بحدود SVG (`#hero-outline`). يُمنع تحريك الـ `<h1>` نفسه أو تغيير شفافيته.
-  - `HeroStatus` و`HeroRole` و`HeroCtas`.
+  - `BootSequence.jsx`: WAAPI-only portal, plays once per session and on the homepage only.
+  - `boot-store.js`: Phases `off → pending → running → revealing → done`, driven by real readiness tasks (fonts, portrait decoding, settings data, director & mesh chunks), clamped to a minimum of 2.5s and a maximum of 4s.
+  - The pre-paint script sets `data-boot="play"` so a CSS cover holds until React takes over.
+  - Exit: lines collapse into an Ember beam, followed by a camera-shutter `clip-path` split, handing off seamlessly to the Hero name animation in the same instant.
+- **`features/hero/components/`** (all prerendered except lazy FX layers):
+  - `Hero`: Main composition.
+  - `HeroName`: The `<h1>` and depth layers. Line 1 sits at `z1` behind the portrait, the portrait at `z2`, and Line 2 at `z3` in front with an SVG stroke outline (`#hero-outline`). Never animate the `<h1>` itself or change its opacity.
+  - `HeroStatus`, `HeroRole`, and `HeroCtas`.
   - `Portrait`: Monolith Portal.
-  - `HeroTerminal`: shell حقيقي بأوامر من البيانات، وفيه الأمر السري `php artisan down`.
-  - `HeroMarquee`: سجل الخدمات، وtelemetry حقيقية من زيارة الزائر نفسه.
-  - `HeroFx`: المحمّل الكسول.
-  - `ServiceMesh` و`OutageOverlay`.
-- **`features/hero/fx/HeroDirector.jsx`:** كل GSAP الخاص بالـ Hero، وهو الوحيد الذي يقسّم الاسم (حروف للإنجليزي وكلمات للعربي).
+  - `HeroTerminal`: Real interactive shell with data-driven commands, including the hidden `php artisan down` command.
+  - `HeroMarquee`: Service registry and real telemetry from the visitor's own session.
+  - `HeroFx`: Lazy loader.
+  - `ServiceMesh` and `OutageOverlay`.
+- **`features/hero/fx/HeroDirector.jsx`:** All Hero GSAP choreography, and the sole module that splits the name (characters for English, words for Arabic).
 - **`features/hero/lib/`:**
-  - `mesh/graph.js`: رسم بياني حتمي فيه hub لكل محطة.
-  - `mesh/renderer.js`: Canvas2D بملفات جودة `high`/`mid`/`mobile` وحارس FPS.
-  - `terminal.js`: مفسّر أوامر نقي.
-  - `telemetry.js` و`portrait.js`.
-- **هندسة التكوين:** حجم الاسم وموضع الصورة يعتمدان على نفس المرجع (`cqw` لعرض `.hero__grid`)، فيبقى الرأس عند نهاية السطر الأول في كل المقاسات.
-  - المتغيرات `--line-ratio` و`--head-at` في `hero.css`.
-  - أي تغيير في خط العرض أو في الاسم يتطلب إعادة قياس `--line-ratio`.
-  - في العربي ينتهي السطر الأول عند حافة الرأس وليس عند منتصفه (`--name-clear: 0.09` من ارتفاع الصورة)، حتى لا تغطي الصورة حرف النون الأخير على الشاشات الطويلة التي لا يعمل فيها حد الارتفاع `--name-cap`.
-- **خط الصورة (`npm run images`، sharp):**
-  - يكتشف الشفافية الحقيقية، ويقص الهوامش، ويحدد موضع الرأس.
-  - يولّد AVIF/WebP ويكتب `src/assets/portrait/portrait.json`.
-  - يعمل تلقائياً من Vite plugin في `dev` و`build` ومع أي تبديل للملف، فتبديل `public/images/profile-cutout.png` هو كل المطلوب.
-  - الأوضاع: `cutout` (الرأس يكسر الإطار)، و`photo` (قص وتدريج داخل الإطار)، و`missing` (monogram).
-- **الطبقات العامة (`components/layout/`):**
-  - `BackgroundLayer`: إضاءة المحطات، و`AmbientField` (WebGL) على `high` فقط.
-  - `RouteTrace`: يحل محل ScrollProgress.
-  - المؤشر هو مؤشر المتصفح العادي (المؤشر المخصص حُذف لأنه يشتت الزائر).
-  - `PageTransition`: ستارة Ember مع `GET /path`.
-  - `SoundToggle`: صوت اختياري مطفأ افتراضياً، مولَّد بالـ Web Audio بدون ملفات.
-  - `GlobalFx`: المحمّل الكسول.
-- **ممنوع CSS داخل الـ chunks الكسولة:** كل الأنماط في `src/styles/` (`fx.css` و`hero.css` و`sections.css` و`work.css` و`content.css`)، حتى تظهر الصفحات المولّدة مسبقاً مكتملة التنسيق.
-- **`VITE_FX=off`** يعطل كل الطبقات العميلة، ويُستخدم في الاختبارات. المحتوى لا يعتمد عليه أبداً.
+  - `mesh/graph.js`: Deterministic graph containing a hub for every station.
+  - `mesh/renderer.js`: Canvas2D renderer with `high`/`mid`/`mobile` quality profiles and an FPS guard.
+  - `terminal.js`: Pure command interpreter.
+  - `telemetry.js` and `portrait.js`.
+- **Composition geometry:** Name size and portrait position share the same reference (`cqw` of `.hero__grid`), keeping the head aligned with the end of Line 1 across viewports.
+  - Controlled by `--line-ratio` and `--head-at` in `hero.css`.
+  - Any change to the display font or name requires re-measuring `--line-ratio`.
+  - In Arabic, Line 1 terminates at the edge of the head rather than its center (`--name-clear: 0.09` of portrait height) so the portrait never overlaps the final Arabic letter ن (*noon*) on tall screens where the `--name-cap` height ceiling does not engage.
+- **Image pipeline (`npm run images`, sharp):**
+  - Detects actual alpha transparency, trims margins, and locates the head position.
+  - Generates AVIF/WebP variants and writes `src/assets/portrait/portrait.json`.
+  - Runs automatically via a Vite plugin in `dev`, `build`, and whenever the file changes—so replacing `public/images/profile-cutout.png` is all that is needed.
+  - Modes: `cutout` (head breaks out of the frame), `photo` (cropped with gradient fade inside the frame), and `missing` (monogram fallback).
+- **Global layers (`components/layout/`):**
+  - `BackgroundLayer`: Station lighting, plus `AmbientField` (WebGL) on `high` tier only.
+  - `RouteTrace`: Replaces `ScrollProgress`.
+  - Cursor is the native browser cursor (the custom cursor was removed because it distracted visitors).
+  - `PageTransition`: Ember curtain with `GET /path`.
+  - `SoundToggle`: Optional audio, off by default, synthesized with Web Audio (zero audio files).
+  - `GlobalFx`: Lazy loader.
+- **No CSS inside lazy chunks:** All stylesheets live in `src/styles/` (`fx.css`, `hero.css`, `sections.css`, `work.css`, `content.css`) so prerendered pages arrive fully styled.
+- **`VITE_FX=off`** disables all client-side FX layers and is used in tests. Content must never depend on it.
 
 ---
 
-## 7.1) بنية الأقسام وطبقات حركتها (إلزامية لكل قسم جديد)
+## 7.1) Section Architecture & Motion Layers (Mandatory for Every New Section)
 
-- **القسم chunk كسول:** كل قسم حقيقي في الرئيسية `React.lazy` داخل `<Suspense fallback={null}>`.
-  - الـ prerender ينتظره، فنصه كاملاً في الـ HTML.
-  - العميل يعمل له hydrate عند وصول الـ chunk، فلا يزيد الـ JS الأولي.
-- **الـ hydration عند الحاجة (إلزامي):** chunk كل قسم يُغلَّف بـ `whenNeeded('#id')` (`src/lib/hydrate-on-demand.js`)، فلا يُحمَّل (ولا يعمل له hydrate) إلا قبل ظهوره بشاشة أو عند أول تفاعل (pointer/touch/key). حتى ذلك الحين يبقى HTML الخادم ظاهراً كما هو. على الخادم وعند الرسم الجديد في العميل يُحل فوراً. نفس القاعدة على الـ Footer.
-- **`content-visibility` على الموبايل:** `.section-y` تحت 64rem تأخذ `content-visibility: auto` مع `contain-intrinsic-size: auto`. أي عنصر زخرفي يجب ألا يعتمد على الخروج خارج حدود قسمه على الموبايل (الـ paint containment يقصّه).
-- **`cn()` هو `clsx` فقط (بدون tailwind-merge):** المكوّن لا يستقبل `className` يتعارض مع classes داخله. الاختلافات تكون props صريحة (`size`, `desktopOnly`) أو فروع متنافية (`current ? 'text-ink' : 'text-ink-muted'`).
-- **نصوص اللغة الأساسية كسولة:** `ar.json`/`en.json` كل منهما chunk مستقل. المتصفح ينتظر لغة الصفحة قبل الـ hydration (والصفحة فيها `modulepreload` له)، واللغة الأخرى تُحمَّل في الخمول. استخدم `changeLocale` بدل `i18n.changeLanguage` مباشرة لأي لغة قد لا تكون محمّلة.
-- **الحركة في director كسول يُحمَّل عند الاقتراب فقط:** `<SectionFx target="id">` يحمّله بعد الـ hydration والخمول، وعند اقتراب القسم من الشاشة، ولا يحمّله أبداً مع تقليل الحركة.
-- **`useDirector` (`src/lib/use-director.js`) إلزامي لكل director:**
-  - ينتظر الخطوط، ويُنشئ كل شيء متزامناً داخل `gsap.context` واحد.
-  - الـ cleanup يرجّع كل شيء، بالإضافة إلى ما يُسجَّل عبر `onCleanup`: حلقات rAF، والمستمعين، وأي `dataset` أو tween يُنشأ من callbacks الـ scroll خارج الـ context.
-  - هذا هو درس الـ Hero مع StrictMode وتبديل اللغة.
-- **ترتيب الـ refresh:** كل ScrollTrigger في قسم يأخذ `sectionTrigger(order)`، فتُحسب الأقسام الأعلى أولاً.
-- **ممنوع `pin` في الأقسام:** المشاهد الطويلة تُبنى بـ CSS `position: sticky` داخل غلاف طويل يُفعَّل بـ `[data-fx='on']` (يضعه الـ director)، وتُحرَّك بالـ scrub.
-- **الحالة الافتراضية لكل عنصر هي حالته النهائية المقروءة.** الـ director يضيف حالات "قبل" فقط. بدون JS أو مع تقليل الحركة يظهر كل المحتوى.
-- **نصوص الميزات الكسولة:** نصوص الأقسام الجديدة الكبيرة تُوضع في bundle منفصل يُسجَّل عند استيراد الـ chunk (مثل `src/i18n/work.js`)، لا في `ar.json`/`en.json` الأساسيين اللذين يدخلان الحزمة الأولية.
-- **الأيقونات في الـ chunks الكسولة:** `react-icons/lu` وحدة واحدة موجودة في الحزمة الأولية (الـ Navbar)، فأي أيقونة جديدة منها تكبر الـ JS الأولي. الأيقونات الجديدة في الميزات الكسولة تستخدم `LineIcon`.
-- **Carousel وأي مكتبة تفاعل ثقيلة:** الـ markup المولّد مسبقاً يعمل وحده (مثلاً صف scroll-snap يُسحب بدون JS)، والمكتبة (embla) تُحمَّل كـ chunk كسول قرب الشاشة وتتسلم نفس العناصر بدون إعادة رسم، وتُدمَّر عند الـ unmount. التشغيل التلقائي يتوقف عند hover/focus وخارج الشاشة، ولا يعمل مع تقليل الحركة.
-- **Accordion:** `<details>` أصلي (يعمل بدون JS، ويعلن حالته لقارئ الشاشة، ويفتح مع البحث في الصفحة). "واحد مفتوح فقط" عبر `name` مع معالج `toggle` احتياطي، والارتفاع يتحرك بـ CSS (`::details-content` و`interpolate-size`) حيث يدعمه المتصفح.
-- **الـ Footer كسول:** chunk منفصل داخل `<Suspense>` في `RootLayout`، مولّد مسبقاً بالكامل. أي قيمة تعتمد على "الآن" (الساعة المحلية) تُقرأ عبر `useSyncExternalStore` بقيمة خادم `null`.
-- **FLIP:** ممنوع تحميل `domMax` من motion (يعيد تقسيم نواة motion خارج الـ entry فيكبر الـ JS الأولي). دخول وخروج العناصر بـ AnimatePresence (motion)، وانزلاق العناصر الباقية بـ `useFlip` (WAAPI على `transform`).
-- **في الموبايل:** أي grid فيه محتوى عرضه `max-content` (كود، شريط تبويبات قابل للتمرير) يأخذ `minmax(0, 1fr)`، حتى لا يتسع عرض الصفحة.
+- **Sections are lazy chunks:** Every real homepage section is loaded with `React.lazy` inside `<Suspense fallback={null}>`.
+  - The prerenderer awaits it, so its full markup is in the HTML.
+  - The client hydrates it when its chunk arrives without inflating the initial JS bundle.
+- **On-demand hydration (mandatory):** Each section chunk is wrapped with `whenNeeded('#id')` (`src/lib/hydrate-on-demand.js`), so it neither downloads nor hydrates until one viewport before appearing or upon first interaction (pointer/touch/key). Until then, the server HTML stays visible as-is. On the server and during fresh client renders it resolves immediately. The same rule applies to the Footer.
+- **`content-visibility` on mobile:** `.section-y` below `64rem` gets `content-visibility: auto` with `contain-intrinsic-size: auto`. Decorative elements must not rely on overflowing their section bounds on mobile (paint containment clips them).
+- **`cn()` is `clsx` only (no `tailwind-merge`):** Components never accept a `className` that conflicts with their internal classes. Variants must be explicit props (`size`, `desktopOnly`) or mutually exclusive branches (`current ? 'text-ink' : 'text-ink-muted'`).
+- **Base locale strings are lazy:** `ar.json` and `en.json` are separate chunks. The browser awaits the page's active locale before hydration (the HTML includes a `modulepreload` for it), and the secondary locale loads during idle time. Always call `changeLocale` instead of `i18n.changeLanguage` directly for any locale that may not be loaded yet.
+- **Motion lives in a lazy director loaded on proximity only:** `<SectionFx target="id">` loads it after hydration and idle time once the section nears the viewport, and never loads it when reduced motion is enabled.
+- **`useDirector` (`src/lib/use-director.js`) is mandatory for every director:**
+  - Awaits fonts and creates everything synchronously inside a single `gsap.context`.
+  - Cleanup reverts everything, plus anything registered via `onCleanup`: rAF loops, event listeners, and any `dataset` mutation or tween spawned from scroll callbacks outside the context.
+  - This captures the Hero lesson learned with StrictMode and locale switching.
+- **Refresh ordering:** Every ScrollTrigger in a section uses `sectionTrigger(order)` so higher sections are calculated first.
+- **No `pin` in sections:** Long scroll scenes are built with CSS `position: sticky` inside a tall wrapper activated by `[data-fx='on']` (set by the director) and scrubbed via ScrollTrigger.
+- **Every element's default state is its final readable state.** The director only adds "before" states. Without JS or with reduced motion, all content renders cleanly.
+- **Lazy feature translations:** Copy for large new sections belongs in a separate bundle registered when the chunk imports (e.g., `src/i18n/work.js`), not in the base `ar.json`/`en.json` files loaded on initial entry.
+- **Icons in lazy chunks:** `react-icons/lu` is a single module already in the initial bundle (used by Navbar), so importing any new icon from it enlarges initial JS. New icons in lazy features must use `LineIcon`.
+- **Carousels and heavy interaction libraries:** Prerendered markup must work standalone (e.g., a swipeable `scroll-snap` row without JS); the library (`embla`) loads as a lazy chunk near the viewport, attaches to the same DOM nodes without re-rendering, and destroys cleanly on unmount. Autoplay pauses on hover/focus and offscreen, and stays off under reduced motion.
+- **Accordion:** Native `<details>` (works without JS, announces state to screen readers, opens on browser Find-in-Page). "Single open item" is handled via the `name` attribute with a `toggle` fallback handler, and height animates with CSS (`::details-content` and `interpolate-size`) where supported.
+- **Lazy Footer:** Separate chunk inside `<Suspense>` in `RootLayout`, fully prerendered. Any value depending on "now" (local clock) is read via `useSyncExternalStore` with a `null` server snapshot.
+- **FLIP:** Never load `domMax` from motion (it re-splits the motion core out of the entry and bloats initial JS). Item enter/exit uses `AnimatePresence` (motion), and sibling repositioning uses `useFlip` (WAAPI on `transform`).
+- **On mobile:** Any grid containing `max-content` children (code blocks, scrollable tab bars) must use `minmax(0, 1fr)` so it never blows out page width.
 
 ---
 
-## 8) قواعد الإتاحة والجودة
+## 8) Accessibility & Quality Rules
 
-- **الإتاحة:**
-  - Skip link يعمل، والـ focus ظاهر دائماً.
-  - الـ canvas ومخرجات الـ Terminal الزخرفية والـ marquee كلها `aria-hidden`.
-  - حقل الـ Terminal مُعنوَن، وردوده تُعلَن عبر `aria-live`.
-  - لا معلومة مهمة تُنقل بالحركة وحدها.
-  - أثناء الـ Intro تكون الصفحة `inert`، ويُتخطى بزر واضح أو بمفتاح `Esc`.
-- **الجودة والتوثيق:**
-  - جميع التعليقات وJSDoc وREADME تُكتب **بالإنجليزية فقط**. هذا الملف (`AGENTS.md`) يبقى **بالعربية فقط**.
-  - لا يُسمح بوضع أي مفاتيح سرية في الكود أو في `AGENTS.md`؛ المتغيرات العامة فقط توثق في `.env.example`.
-  - قبل إنهاء أي مرحلة يجب أن تنجح الأوامر الثلاثة بدون أخطاء أو تحذيرات:
+- **Accessibility:**
+  - Skip link works, and focus rings are always visible.
+  - Canvases, decorative Terminal output, and marquees are all `aria-hidden`.
+  - The Terminal input is properly labeled, and its responses are announced via `aria-live`.
+  - No essential information is conveyed by motion alone.
+  - While the Intro runs, the underlying page is `inert`, and the Intro can be skipped via a visible button or the `Esc` key.
+- **Quality & Documentation:**
+  - All comments, JSDoc, and project Markdown documentation files (`AGENTS.md`, `API_CONTRACT.md`, `INTEGRATION_REPORT.md`, `README.md`, etc.) are written **in English only**.
+  - Never place secret keys in code or in `AGENTS.md`; only public variables are documented in `.env.example`.
+  - Before closing any phase, all three commands must pass with zero errors or warnings:
     - `npm run lint`
     - `npm run test`
     - `npm run build`
 
 ---
 
-## 9) سجل التغييرات (Changelog)
+## 9) Changelog
 
-### تعديل — مربع الصور الموحد والعناوين والمعرض وزر فتح المشروع (بعد المراجعة البصرية)
-- **`MediaFrame` (`components/ui/MediaFrame.jsx`):** إطار واحد لكل صور المشاريع (كروت الرئيسية و`/projects`، وغلاف صفحة التفاصيل، والمشاريع ذات الصلة، والمشروع التالي، والصورة الرئيسية في المعرض).
-  - النسبة والحواف من `--media-ratio: 16 / 10` و`--media-radius` في `tokens.css`، مع `width`/`height` على الصورة، فلا layout shift.
-  - الصورة كاملة دائماً (`object-fit: contain`). الفراغات تملؤها نفس الصورة مموّهة (`blur`) خلفها بنفس الرابط (بدون طلب إضافي)، وهي `aria-hidden` و`alt=""`.
-  - `lazy` + `decoding="async"` افتراضياً. `priority` للصورة الأولى فقط: غلاف صفحة التفاصيل، وأول كارت في `/projects`. كروت الرئيسية كلها lazy.
-  - بدون صورة (`null`): placeholder مرسوم بالـ CSS (نافذة وأسطر skeleton)، وليس مربعاً فارغاً.
-  - ممنوع `scale` على الصورة نفسها في أي director: الـ parallax على الخلفية المموّهة فقط (`[data-media-backdrop]`)، وغلاف التفاصيل يتراجع كـ `figure` كاملة.
-- **الترتيب مسؤولية الـ API:** الفرونت لا يعيد ترتيب المشاريع في أي مكان (الرئيسية، `/projects`، الفلاتر، المشاريع ذات الصلة، المشروع التالي).
-  - الرئيسية: `projectsService.home()` (`useHomeProjects`، المفتاح `['projects','home',lang]`) = طلب واحد `GET /projects?per_page=3` وأول 3 بترتيب الـ API (المميزة أولاً، والـ API يكمّل من الأحدث). حُذف طلب `featured=1` والتكملة في الفرونت.
-  - الـ mapper يضيف `updated_at` (تاريخ فقط) إن أرسله الـ API، و`is_featured` للعلم فقط. `lastmod` في الـ sitemap = `updated_at ?? completed_at`، و`dateModified` في CreativeWork عند وجوده.
-  - ⚠️ العقد والـ fixtures الحالية (24 نوفمبر) ليس فيها `updated_at` ولا ترتيب "المميزة أولاً" بعد. الاختبارات تبني ترتيباً "مميزة أولاً" من الـ fixture الحقيقي نفسه، ويجب استبداله بالـ fixture الجديد عند التقاطه.
-- **زر "افتح ملف الحالة" لم يكن يعمل:** السبب أنه كان `<span aria-hidden>` خارج أي رابط. أصبح `LocalizedLink` حقيقياً (ظاهر، يأخذ focus، `aria-describedby` على عنوان المشروع).
-  - `useCaseNavigation`: الـ prefetch بمهلة 600ms فقط (لا يحجز الضغطة)، وإذا رمى `startViewTransition` يتنقل الـ router عادياً، ومنع الضغط المزدوج.
-  - الـ View Transition أصبح على الإطار (`data-vt-cover` على `.media`) وليس على `<img>`، فيعمل مع الـ placeholder أيضاً.
-  - `CaseNavigation.test.jsx`: الماوس وEnter وصورة الكارت والعنوان، في الرئيسية و`/projects`، بالعربي والإنجليزي، ومع View Transition ناجح وفاشل.
-- **سلم العناوين (`tokens.css`):** `--fs-title-page` و`--fs-title-section` (حد أقصى 3.25rem) و`--fs-title-card` و`--fs-title-sub`، مع `--fw-title` (600) و`--lh-title` (1.12، و1.35 في العربي) و`--ls-title` (0 في العربي).
-  - `text-display-md`/`lg` في Tailwind تشير لـ `--fs-title-section` (`SectionHeading` وصفحة 404).
-  - عنوان الكارت بـ `line-clamp` (3 أسطر، و4 على الموبايل). عنوان صفحة التفاصيل كامل بدون قص.
-  - **قاعدة:** أي عنوان جديد (ما عدا اسم الـ Hero) يستخدم `--fs-title-*`، وممنوع `clamp` جديد لعنوان بحد أعلى من 3.25rem. الأرقام الزخرفية (رقم الكارت، أرقام الإحصائيات، ختم 201، عدّاد الـ Intro) ليست عناوين وبقيت كما هي.
-- **صفحة التفاصيل:** الهيدر عمودان على الديسكتوب (النص والحقائق، والغلاف في `MediaFrame` بحد أقصى 60rem)، وعمود واحد على الموبايل. أي جزء بدون بيانات يُحذف: الملخص، والحقائق، والمشكلة/الحل/النتائج كلٌّ على حدة، والروابط (حُذفت رسالة "خاص")، والمقاييس.
-- **المعرض (`Gallery`):** بأسلوب صفحة منتج.
-  - الصورة الرئيسية في `MediaFrame`، وتحتها شريط مصغّرات مربعة (6.5rem، و4.75rem على الموبايل) يتمرر أفقياً ويتبع الصورة النشطة (تمرير الشريط فقط، وليس الصفحة).
-  - أسهم سابق/تالي، وعدّاد `3 / 20` (`aria-live`). الشريط `list` من أزرار، والنشطة `aria-current` بإطار Ember، وtab stop واحد (roving) مع الأسهم حسب اتجاه القراءة وHome/End.
-  - صورة واحدة: بدون شريط. بدون صور: لا قسم.
-  - الضغط على الصورة الرئيسية يفتح lightbox: `<dialog>` أصلي (`showModal`)، وEsc يغلق ويرجّع الـ focus، والأسهم معكوسة في RTL، وHome/End، وسحب باللمس، وzoom ×2 (زر `aria-pressed`، ودبل كليك، و`+`/`-`) يتبع المؤشر. بدون مكتبات جديدة.
-- **النصوص (العربي فقط):** "عرض تفاصيل المشروع"، و"المشروع التالي"، و"مشاريع ذات صلة"، و"تصفية المشاريع"، و"اسحب للتنقل بين المشاريع". الإنجليزي كما هو.
-- **الأداء (نفس طريقة القياس قبل وبعد، بناء العميل):** الـ JS الأولي 153.3 ← 153.2 KB، وJS الرئيسية 165.7 ← 165.6 KB (بدون زيادة؛ `MediaFrame` والمعرض داخل chunks كسولة). وبعد الـ prerender (`npm run size`): 169.1 KB. الـ CSS الأولي 38.6 ← 39.5 KB (الإطار والمعرض والـ lightbox، لأن ممنوع CSS داخل الـ chunks الكسولة).
+### Update — Unified Media Frame, Typography Scale, Gallery & Open-Project Button (Post Visual Review)
+- **`MediaFrame` (`components/ui/MediaFrame.jsx`):** Single unified frame for all project imagery (homepage cards, `/projects`, details page cover, related projects, next project, and the main gallery image).
+  - Aspect ratio and radius come from `--media-ratio: 16 / 10` and `--media-radius` in `tokens.css`, with explicit `width`/`height` on `<img>` to prevent layout shift.
+  - Image is always shown in full (`object-fit: contain`). Letterboxed space is filled by the same image blurred (`blur`) behind it using the same URL (no extra request), marked `aria-hidden` with `alt=""`.
+  - `lazy` + `decoding="async"` by default. `priority` only for the primary image: details page cover and the first card on `/projects`. All homepage cards stay lazy.
+  - Missing image (`null`): CSS-drawn placeholder (window frame and skeleton lines), never an empty box.
+  - Never apply `scale` to the image itself in any director: parallax runs only on the blurred backdrop (`[data-media-backdrop]`), and the details cover recedes as a complete `figure`.
+- **Ordering is the API's responsibility:** The frontend never re-sorts projects anywhere (homepage, `/projects`, filters, related projects, next project).
+  - Homepage: `projectsService.home()` (`useHomeProjects`, key `['projects','home',lang]`) = a single `GET /projects?per_page=3` request rendering the first 3 in API order (featured first, backfilled with latest by the API). Removed the `featured=1` request and frontend backfill.
+  - The mapper adds `updated_at` (date only) when provided by the API, and `is_featured` as a flag only. Sitemap `lastmod` = `updated_at ?? completed_at`, and `CreativeWork.dateModified` is populated when present.
+  - ⚠️ The current API contract and fixtures (Nov 24) do not yet include `updated_at` or "featured first" sorting. Tests construct a "featured first" order from the real fixture itself and should be updated once the new fixture is captured.
+- **Broken "افتح ملف الحالة" ("Open case file") button:** It was a `<span aria-hidden>` outside any link. Replaced with a real `LocalizedLink` (visible, focusable, `aria-describedby` pointing to the project title).
+  - `useCaseNavigation`: Prefetch has a 600ms timeout (never blocks clicks); if `startViewTransition` throws, falls back to normal router navigation; prevents double-clicks.
+  - The View Transition now targets the frame (`data-vt-cover` on `.media`) instead of `<img>`, so it also works with placeholders.
+  - `CaseNavigation.test.jsx`: Covers mouse click, Enter key, card image, and title on both homepage and `/projects`, in Arabic and English, with succeeding and failing View Transitions.
+- **Typography scale (`tokens.css`):** `--fs-title-page`, `--fs-title-section` (capped at `3.25rem`), `--fs-title-card`, and `--fs-title-sub`, paired with `--fw-title` (`600`), `--lh-title` (`1.12`, `1.35` in Arabic), and `--ls-title` (`0` in Arabic).
+  - Tailwind's `text-display-md`/`lg` map to `--fs-title-section` (`SectionHeading` and 404 page).
+  - Card titles use `line-clamp` (3 lines, 4 on mobile). Details page title renders in full without clamping.
+  - **Rule:** Every new heading (except the Hero name) must use `--fs-title-*`, and no new heading `clamp()` may exceed `3.25rem`. Decorative numerals (card index, stat counters, 201 stamp, Intro counter) are not headings and remain unchanged.
+- **Project details page:** Two-column header on desktop (copy + facts, and cover in `MediaFrame` capped at `60rem`), single column on mobile. Any section lacking data is omitted individually: summary, facts, problem/solution/results each independently, links (removed the `"خاص"` / "Private" notice), and metrics.
+- **Gallery (`Gallery`):** Product-page style.
+  - Main image in `MediaFrame`, followed by a horizontally scrollable square thumbnail strip (`6.5rem`, `4.75rem` on mobile) that tracks the active image (scrolling the strip only, never the page).
+  - Previous/next arrows and a `3 / 20` counter (`aria-live`). Strip is a `list` of buttons, active item uses `aria-current` with an Ember border, single tab stop (roving tabindex) with reading-direction-aware arrow keys and Home/End.
+  - Single image: no thumbnail strip. Zero images: no gallery section.
+  - Clicking the main image opens a lightbox: native `<dialog>` (`showModal`), `Esc` closes and restores focus, arrows reverse in RTL, Home/End, touch swipe, and 2× zoom (`aria-pressed` button, double-click, and `+`/`-`) that follows the pointer. Zero new dependencies.
+- **Arabic copy refinements (Arabic only):** `"عرض تفاصيل المشروع"`, `"المشروع التالي"`, `"مشاريع ذات صلة"`, `"تصفية المشاريع"`, and `"اسحب للتنقل بين المشاريع"`. English copy unchanged.
+- **Performance (same before/after measurement method, client build):** Initial JS `153.3 → 153.2 KB`, homepage JS `165.7 → 165.6 KB` (zero increase; `MediaFrame` and Gallery live in lazy chunks). Post-prerender (`npm run size`): `169.1 KB`. Initial CSS `38.6 → 39.5 KB` (frame, gallery, and lightbox styles, since CSS inside lazy chunks is forbidden).
 
-### تعديل — 3 مشاريع في الرئيسية وصفحة `/projects`
-- **الرئيسية (استُبدل لاحقاً بـ `projectsService.home()`، راجع التعديل الأحدث):** قسم المشاريع يعرض 3 فقط عبر `projectsService.featured()` (`useFeaturedProjects`، المفتاح `['projects','featured',lang]`): `GET /projects?featured=1&per_page=3`، وإذا رجع أقل من 3 يُكمَّل من `GET /projects?per_page=3` بدون تكرار. الطلب الثاني يُرسل فقط عند الحاجة. الواجهة لا تقرأ `is_featured` أبداً. القسم بلا QueryConsole، ويُخفى إذا لم يرجع أي مشروع، وتحته زر "عرض كل المشاريع" إلى `/projects`.
-- **`/projects` و`/en/projects`:** صفحة `ProjectsPage` (chunk كسول) تعرض كل المشاريع مع الفلاتر (`ProjectsSection variant="index"`، والعنوان `<h1>`)، مولّدة مسبقاً وفي الـ sitemap، مع JSON-LD من نوع `CollectionPage` + `BreadcrumbList`. رابط "الأعمال" في breadcrumb دراسة الحالة وفي JSON-LD الخاص بها أصبح يشير إليها (`paths.allProjects()`).
-- **الـ prerender:** الرئيسية تجلب الطلب المختصر فقط، ولا تجلب كل المشاريع. الـ JS الأولي 169.2 KB بدون زيادة.
+### Update — 3 Projects on Home & `/projects` Page
+- **Homepage (later superseded by `projectsService.home()`; see newer update above):** Projects section displayed 3 items via `projectsService.featured()` (`useFeaturedProjects`, key `['projects','featured',lang]`): `GET /projects?featured=1&per_page=3`, backfilling from `GET /projects?per_page=3` without duplicates if fewer than 3 were returned. Second request fired only when needed. UI never read `is_featured`. Section omitted `QueryConsole`, hid itself if zero projects returned, and placed a `"عرض كل المشاريع"` ("View all projects") button below linking to `/projects`.
+- **`/projects` and `/en/projects`:** `ProjectsPage` (lazy chunk) renders all projects with filters (`ProjectsSection variant="index"`, `<h1>` heading), prerendered and included in the sitemap, with `CollectionPage` + `BreadcrumbList` JSON-LD. The `"الأعمال"` ("Work") link in the case-study breadcrumb and its JSON-LD now points to it (`paths.allProjects()`).
+- **Prerendering:** Homepage fetches only the short list, not all projects. Initial JS remained `169.2 KB` with zero increase.
 
-### المرحلة 7 (الجزء 1) — ربط الفرونت بالـ Laravel API الحقيقي
-- **النطاق:** المشاريع (القائمة والتفاصيل)، والخبرات، والتوصيات (GET وPOST)، والأسئلة الشائعة، والتواصل (POST). الباقي (settings والخدمات والإحصائيات والـ About والمهارات) بقي static كما هو.
-- **الإعداد:** `VITE_API_RESOURCES` لكل مورد، و`VITE_API_URL` (الافتراضي: الإنتاج). النقل يختار الـ API أو الـ mock لكل طلب في نفس الـ build. والإعدادات في `src/config/api.js`.
-- **الـ mapping:** `services/api/mappers/` لكل مورد مع اختبارات على الـ fixtures الحقيقية. تطبيع الإنجازات (نص بأسطر أو مصفوفة، trim، حذف علامات القوائم)، والفقرات (`\r\n`)، وحذف `[cite: …]`، وروابط الصور، والتقييم، والترقيم.
-- **التوليد المسبق:** المشاريع وكل الـ slugs من الـ API وقت البناء، والـ sitemap فيه كل مشروع حقيقي بلغتين (`lastmod` = `completed_at`)، وCreativeWork لكل مشروع، وFAQPage من `GET /faqs`. البناء يفشل برسالة واضحة إذا فشل الـ API.
-- **التنظيف:** حذف بيانات الـ mock للمشاريع والخبرات والتوصيات والأسئلة، و`SampleBadge`، والشاشات النموذجية SVG، والأمر `npm run visuals`.
-- **الأقسام:** الخبرات بتسمية نوع التوظيف من الـ API، والـ director يعيد بناء الـ ScrollTrigger عند تغير الصفوف (`graphKey`)، ومختبرة بـ 1 و2 و4 و8 سجلات ونصوص طويلة. التوصيات تعرض التقييم والأفاتار (أو الحرفين) والمشروع المرتبط (رابط لصفحته) وشارة "مراجعة مميزة". نموذج المراجعة بحقول العقد مع اختيار المشروع.
-- **رسائل ما بعد الإرسال:** "تم استلام طلبك وسيتم الرد عليك في أقرب وقت." و"شكراً لك! تم استلام رأيك وسيظهر في الموقع بعد المراجعة." مع 422 على الحقول، و429، وخطأ الشبكة مع Retry.
-- **الأداء:** الـ JS الأولي 172,646 ← 172,628 بايت gzip (168.6 KB، بدون زيادة): الـ mappers وحلقة الترقيم وتحليل `Retry-After` كسولة، وذاكرة طلبات البناء تُحذف من حزمة المتصفح، وإعدادات الـ API خارج `env.js`.
-- **قاعدة:** ممنوع قراءة `import.meta.env` ككائن. وممنوع أن يعتمد مكوّن على أسماء حقول الـ API. وأي مورد حي جديد يحتاج mapper واختباراً على fixture حقيقي.
-- التفاصيل والفروقات ونواقص الباك إند في `INTEGRATION_REPORT.md`.
+### Phase 7 (Part 1) — Integrating the Frontend with the Real Laravel API
+- **Scope:** Projects (list and details), Experiences, Testimonials (GET and POST), FAQs, and Contact (POST). Everything else (settings, services, stats, About, skills) remained static.
+- **Configuration:** Per-resource `VITE_API_RESOURCES` and `VITE_API_URL` (defaults to production). Transport selects API or mock per request within the same build. Config isolated in `src/config/api.js`.
+- **Mapping:** `services/api/mappers/` per resource with unit tests against real fixtures. Normalizes achievements (newline-delimited text or array, trimming, stripping list markers), paragraphs (`\r\n`), stripping `[cite: …]`, image URLs, ratings, and pagination.
+- **Prerendering:** Projects and all slugs come from the API at build time; sitemap includes every real project in both languages (`lastmod` = `completed_at`), `CreativeWork` for each project, and `FAQPage` from `GET /faqs`. Build fails with a clear error message if the API fails.
+- **Cleanup:** Removed mock data for projects, experiences, testimonials, and FAQs, plus `SampleBadge`, SVG sample screens, and the `npm run visuals` command.
+- **Sections:** Experiences display employment-type labels from the API, the director rebuilds ScrollTrigger when rows change (`graphKey`), and the layout is tested with 1, 2, 4, and 8 records plus long copy. Testimonials display star ratings, avatars (or two-letter monograms), linked project (linking to its page), and a `"مراجعة مميزة"` ("Featured review") badge. The review form follows contract fields including project selection.
+- **Post-submit messages:** `"تم استلام طلبك وسيتم الرد عليك في أقرب وقت."` and `"شكراً لك! تم استلام رأيك وسيظهر في الموقع بعد المراجعة."` with field-level `422` errors, `429` handling, and network-error Retry.
+- **Performance:** Initial JS `172,646 → 172,628` bytes gzip (`168.6 KB`, zero increase): mappers, pagination loop, and `Retry-After` parsing are lazy, the build-time request cache is tree-shaken from the browser bundle, and API config lives outside `env.js`.
+- **Rule:** Never read `import.meta.env` as an object. Components must never depend on API field names. Any new live resource requires a mapper and a test against a real fixture.
+- Full details, discrepancies, and backend gaps are documented in `INTEGRATION_REPORT.md`.
 
-### أداء — التهنيج وحمل المعالج أثناء التمرير
-- **العَرَض:** تهنيج عند التمرير وعند القفز لقسم من الـ Navbar، والمراوح تعمل.
-- **الأسباب:**
-  - الـ Service Mesh (canvas ثابت على كل الصفحة) كان يعمل بـ 60fps طوال الوقت خلف كل الأقسام.
-  - طبقة WebGL (`AmbientField`) فوقه بـ 30fps.
-  - `backdrop-filter: blur` في الـ Navbar فوق canvas يتغير كل إطار، فيُعاد حساب الـ blur كل إطار.
-  - القفز البعيد بـ Lenis يمر على كل الأقسام، فيحمّل كل directors وchunks الطريق أثناء الحركة.
-  - أول ضغطة (`pointerdown`) كانت تعمل hydrate لكل الأقسام في نفس اللحظة.
-- **الإصلاح:**
-  - `src/lib/scroll-activity.js`: إشارة مشتركة "الصفحة تتحرك الآن".
-  - الـ Mesh بكامل معدله فقط والـ Hero ظاهر. بعده يعمل بـ 30fps أثناء التمرير فقط، ثم يقف على آخر إطار بعد 900ms (`renderer.setFps`، وحارس الـ FPS يبدأ نافذته من جديد مع كل `start`).
-  - `AmbientField`: بـ 20fps ودقة 40%، ويثبت إطاره أثناء التمرير.
-  - الـ Navbar: `.nav-surface` شبه معتم بدون blur.
-  - `useSmoothScroll`: الهدف الأبعد من 1.5 شاشة = قفزة فورية لقبله بـ 0.75 شاشة ثم انزلاق.
-  - `whenNeeded`: الإطلاق عند التفاعل أصبح قسماً قسماً في الخمول، الأقرب أولاً.
-  - Projects: حقول السجل بـ transform/opacity بدل clip-path.
-- **السبب الأكبر (bug، مقاس بالـ trace):** حلقة لا نهائية. `HeroDirector` يحوّل كل `refresh` لـ ScrollTrigger إلى `EVENTS.layout`، و`ProjectsDirector` كان يرد على `EVENTS.layout` بـ `ScrollTrigger.refresh()`، فكان refresh كامل للصفحة يتكرر كل إطار للأبد (2.2 ثانية من كل 3 والصفحة واقفة). الإصلاح: حدث مستقل `EVENTS.casesMoved` لحركة سجلات المشاريع.
-- **إيقاف الحلقات خارج الشاشة:** `src/lib/offscreen-animations.js` يوقف حركات CSS اللانهائية (marquee، المدارات، النبضات) في أي قسم خارج الشاشة عبر Web Animations API، بدون كتابة attributes على عناصر React. ويعيد المسح عند توقف التمرير وعند `EVENTS.layout`، لأن الـ pin يعيد إنشاء الحركات.
-- **Lenis ينام:** حلقة الـ rAF في `SmoothScroll` تتوقف حين لا يوجد تمرير، وتستيقظ عبر `scrollTo` (والعجلة تمر به).
-- **المؤشر المخصص حُذف:** المؤشر العادي للمتصفح في كل الموقع (`Cursor.jsx` وأنماطه و`data-cursor` ومفتاح `cursor.view`).
-- **القياس (Chrome، Intel UHD، 1536×695):** المعالج والصفحة واقفة تحت الـ Hero من ≈560 إلى ≈300ms/s، والتمرير العميق من 30fps و21 long task (1.2s) إلى ≈53fps و3 (≈0.3s).
-- **قاعدة:** أي طبقة canvas/WebGL مستمرة لا تعمل بكامل معدلها إلا في قسمها، وخارجها تتبع `scroll-activity`. ممنوع `backdrop-filter` على عنصر ثابت فوق canvas متحرك. ممنوع أن يستدعي مستمع لـ `EVENTS.layout` الدالة `ScrollTrigger.refresh()`. ممنوع rAF دائم بدون سبب (الحلقة تنام حين لا شيء يتحرك).
+### Performance — Scroll Stuttering & CPU Load
+- **Symptom:** Stuttering during scrolling and when jumping to sections from the Navbar, with cooling fans spinning up.
+- **Root causes:**
+  - Service Mesh (a fixed full-page canvas) was running at 60fps continuously behind every section.
+  - WebGL layer (`AmbientField`) was running on top of it at 30fps.
+  - `backdrop-filter: blur` on the Navbar sat over a canvas updating every frame, forcing blur recomputation every frame.
+  - Long Lenis jumps traversed every intermediate section, loading every director and chunk along the way mid-scroll.
+  - The first `pointerdown` event triggered hydration of all sections simultaneously.
+- **Fixes:**
+  - `src/lib/scroll-activity.js`: Shared "page is scrolling now" signal.
+  - Service Mesh runs at full frame rate only while the Hero is visible. Beyond the Hero it runs at 30fps only while scrolling, then freezes on the last frame after 900ms (`renderer.setFps`, and the FPS guard resets its window on every `start`).
+  - `AmbientField`: Runs at 20fps and 40% resolution, freezing its frame while scrolling.
+  - Navbar: Semi-opaque `.nav-surface` with no blur.
+  - `useSmoothScroll`: Targets farther than 1.5 viewports jump instantly to 0.75 viewports before the target, then glide in smoothly.
+  - `whenNeeded`: Interaction-triggered hydration now cascades section by section during idle time, nearest first.
+  - Projects: Record fields animate via `transform`/`opacity` instead of `clip-path`.
+- **Biggest culprit (bug, measured via trace):** An infinite loop. `HeroDirector` emitted `EVENTS.layout` on every ScrollTrigger `refresh`, and `ProjectsDirector` responded to `EVENTS.layout` by calling `ScrollTrigger.refresh()`, causing a full-page refresh every frame forever (2.2s out of every 3s even while idle). Fix: dedicated `EVENTS.casesMoved` event for project record movement.
+- **Pausing offscreen loops:** `src/lib/offscreen-animations.js` pauses infinite CSS animations (marquee, orbits, pulses) in any offscreen section via the Web Animations API without mutating attributes on React elements. Re-scans when scrolling stops and on `EVENTS.layout` (since pinning recreates animations).
+- **Sleeping Lenis:** The rAF loop in `SmoothScroll` stops when idle and wakes via `scrollTo` (wheel events route through it).
+- **Custom cursor removed:** Native browser cursor site-wide (removed `Cursor.jsx`, its styles, `data-cursor`, and the `cursor.view` key).
+- **Measurements (Chrome, Intel UHD, 1536×695):** Idle CPU below the Hero dropped from `≈560` to `≈300ms/s`; deep scroll improved from `30fps` and 21 long tasks (`1.2s`) to `≈53fps` and 3 long tasks (`≈0.3s`).
+- **Rule:** Continuous canvas/WebGL layers run at full rate only inside their own section and follow `scroll-activity` elsewhere. Never use `backdrop-filter` on a fixed element over an animated canvas. Never call `ScrollTrigger.refresh()` inside an `EVENTS.layout` listener. Never keep an always-on rAF loop when nothing is moving.
 
-### إصلاح — اختفاء الأقسام بعد الـ hydration
-- **العَرَض:** على `/` كانت كل الأقسام تحت الـ Hero تختفي بعد ثانية ولا ترجع، مع الوضع الفاتح، أو تقليل الحركة، أو أي بناء عمره أكثر من 5 دقائق (أي زائر حقيقي في الإنتاج).
-- **السبب:** أي re-render فوق قسم لم يعمل له hydrate بعد يجعل React يحذف الـ HTML المولّد ويرسمه في العميل. الرسم ينتظر `whenNeeded()`، و`whenNeeded()` كان يراقب العنصر المحذوف، فلا ينتهي أبداً (deadlock). المسببات: `ThemeContext` (قيمته تتغير من `dark` إلى `light` بعد الـ hydration)، و`PageTransition` (كان يشترك في `useReducedMotion`)، والـ refetch لأن `dataUpdatedAt` في بيانات الـ prerender هو وقت البناء.
-- **الإصلاح:**
-  - `whenNeeded()` ينتهي أيضاً عند خروج عنصره من الـ DOM.
-  - `ThemeContext` يحمل الدوال الثابتة فقط، و`useTheme()` يقرأ الثيم من الـ store مباشرة.
-  - `PageTransition` بلا اشتراك في تقليل الحركة (MotionConfig يكفي).
-  - `markFresh()` يجعل بيانات الـ prerender حديثة عند التحميل، فلا refetch.
-- **قاعدة:** ممنوع أي مكوّن فوق الأقسام (Providers، `RootLayout`، `PageTransition`، `HomePage`) يشترك في قيمة تختلف بين الخادم والعميل. مكانها المكوّن الذي يحتاجها نفسه.
+### Fix — Sections Disappearing After Hydration
+- **Symptom:** On `/`, all sections below the Hero vanished after a second and never returned in light mode, under reduced motion, or on any build older than 5 minutes (i.e., every real production visitor).
+- **Root cause:** Any re-render above an unhydrated section caused React to discard the prerendered HTML and client-render it. Rendering awaited `whenNeeded()`, which was still observing the discarded DOM node and therefore never resolved (deadlock). Triggers: `ThemeContext` (switching from `dark` to `light` post-hydration), `PageTransition` (subscribing to `useReducedMotion`), and query refetches because `dataUpdatedAt` in prerendered data reflected build time.
+- **Fixes:**
+  - `whenNeeded()` also resolves if its target element is removed from the DOM.
+  - `ThemeContext` carries stable callbacks only; `useTheme()` reads the theme directly from the store.
+  - `PageTransition` no longer subscribes to reduced motion (`MotionConfig` suffices).
+  - `markFresh()` stamps prerendered query data as fresh on load, preventing immediate refetches.
+- **Rule:** No component above the sections (Providers, `RootLayout`, `PageTransition`, `HomePage`) may subscribe to a value that differs between server and client. Place such subscriptions inside the leaf component that actually needs them.
 
-### تعديل — مراجعات الزوار في Testimonials
-- **الزر:** "اكتب مراجعتك / Write a review" في آخر صندوق الـ PR بأسلوب "Review changes" في GitHub (Ember)، وهو `<button>` حقيقي في الـ HTML المولّد مع `aria-haspopup="dialog"`.
-- **الـ modal (`ReviewModal`):** chunk كسول (react-hook-form + zod داخله) يُحمَّل عند اقتراب الزر من الشاشة أو المرور/التركيز عليه أو الضغط، ولا يدخل الـ HTML المولّد أبداً.
-  - `<dialog>` أصلي بـ `showModal` (الصفحة خلفه inert)، و`aria-labelledby` و`aria-describedby` و`aria-modal`. Esc والضغط على الخلفية يغلقان، والتركيز يرجع للزر بعد الإغلاق. قفل التمرير بـ `html:has(.rv-dialog[open])` وإيقاف Lenis. على الموبايل bottom sheet بارتفاع 94dvh.
-  - الحقول: الاسم (2-60)، المسمى (2-80)، الشركة (اختياري ≤ 80)، النجوم 1-5 (radios أصلية، الأسهم تتبع اتجاه القراءة، Home/End، وتسمية نصية متغيرة)، النص (20-600) بعدّاد، الصورة (اختيار أو سحب وإفلات، JPG/PNG/WebP أقل من 5MB، قص مربع 256×256 بـ canvas وإعادة ترميز WebP/JPEG تحذف EXIF، معاينة دائرية وزر إزالة)، وأفاتار مولّد من حرفين بتدرج Ember/Ion يتحدث مع الكتابة، وموافقة إجبارية، وhoneypot (`hp`).
-  - الحالات: شريط تقدم، ثم شاشة شكر (يظهر بعد المراجعة وليس فوراً)، أو أخطاء 422 على حقولها (والصورة)، أو "500 — Retry". لا إرسال مزدوج، ورفض HTML في كل الحقول، وتعقيم النص في العرض أيضاً (`plainText`).
-  - StrictMode: الـ object URL للمعاينة يُنشأ داخل effect ويُلغى (`revokeObjectURL`) عند التغيير والإغلاق، ونتيجة معالجة الصورة تُتجاهل بعد الإغلاق.
-- **الكروت:** النجوم SVG كصورة مسماة ("Rated 4 out of 5")، والأفاتار صورة بـ `alt` أو monogram زخرفي. التوصيات النموذجية الأربع أخذت تقييمات بسيطة وبقيت بشارة "نموذجي". ممنوع JSON-LD من نوع Review أو AggregateRating، والاختبار يفحص الـ graph والـ HTML كله.
-- **الـ API والـ mock:** `testimonialsService.submit()` و`POST /testimonials` في الـ mock adapter بنفس التحقق والـ latency ورسائل 422، بدون تخزين. الـ adapter يقرأ `FormData`. وأُضيف `env.reviewRelay` (`VITE_REVIEW_RELAY`).
-- **data:todo:** حالة نموذج المراجعات مستقلة: API متصل، أو relay (موصى به)، أو mock خالص (مانع)، مع سطر `ℹ Forms in production`.
-- **الأداء:** الـ JS الأولي 169.4 ← 167.8 KB (الميزة لا تضيف شيئاً للحزمة الأولية: الـ modal و`testimonials-submit.js` كسولان، والنقص من إعادة تجميع الـ chunks). الـ CSS الأولي 37.4 ← 38.8 KB (راجع `SEO.md` §9).
-- **الإتاحة:** axe (WCAG 2.2 AA + best practices) على الـ modal: صفر مخالفات في الثيمين واللغتين، ديسكتوب وموبايل، فارغاً ومع الأخطاء.
+### Update — Visitor Reviews in Testimonials
+- **Trigger button:** `"اكتب مراجعتك / Write a review"` at the bottom of the PR box styled like GitHub's "Review changes" (Ember), rendered as a real `<button>` in prerendered HTML with `aria-haspopup="dialog"`.
+- **Modal (`ReviewModal`):** Lazy chunk (bundling `react-hook-form` + `zod`) preloaded when the button nears the viewport or on hover/focus/click; never enters prerendered HTML.
+  - Native `<dialog>` with `showModal` (background page becomes `inert`), `aria-labelledby`, `aria-describedby`, and `aria-modal`. Closes on `Esc` or backdrop click, restoring focus to the trigger button. Scroll locked via `html:has(.rv-dialog[open])` and pausing Lenis. Renders as a `94dvh` bottom sheet on mobile.
+  - Fields: Name (2–60), Role/Title (2–80), Company (optional ≤ 80), 1–5 Stars (native radios, reading-direction arrows, Home/End, dynamic text label), Review text (20–600) with counter, Photo (file picker or drag-and-drop, JPG/PNG/WebP < 5MB, square-cropped to 256×256 on canvas and re-encoded as WebP/JPEG to strip EXIF, circular preview + remove button), live two-letter monogram avatar with Ember/Ion gradient updating as you type, mandatory consent checkbox, and honeypot (`hp`).
+  - States: Progress bar, thank-you screen (explaining the review appears after moderation, not immediately), field-level `422` errors (including image), or `"500 — Retry"`. Prevents duplicate submission, rejects HTML in all fields, and sanitizes text on display as well (`plainText`).
+  - StrictMode safety: Preview object URL is created inside an effect and revoked (`revokeObjectURL`) on change/close, and in-flight image processing results are ignored after closing.
+- **Cards:** SVG stars exposed as a labeled image (`"Rated 4 out of 5"`), and avatar as an image with `alt` or a decorative monogram. The four sample testimonials received simple ratings while retaining the `"نموذجي"` ("Sample") badge. `Review` and `AggregateRating` JSON-LD are forbidden, verified across both the JSON-LD graph and full HTML in tests.
+- **API & Mock:** `testimonialsService.submit()` and `POST /testimonials` in the mock adapter implement matching validation, latency, and `422` messages without persistence. The adapter parses `FormData`. Added `env.reviewRelay` (`VITE_REVIEW_RELAY`).
+- **`data:todo`:** Tracks the review form independently: live API connected, relay (recommended), or pure mock (blocking), with an `ℹ Forms in production` line.
+- **Performance:** Initial JS `169.4 → 167.8 KB` (feature adds zero bytes to initial JS: modal and `testimonials-submit.js` are lazy; reduction came from chunk regrouping). Initial CSS `37.4 → 38.8 KB` (see `SEO.md` §9).
+- **Accessibility:** axe audit (WCAG 2.2 AA + best practices) on the modal: zero violations across both themes, both languages, desktop and mobile, empty and error states.
 
-### المرحلة 1 — الأساس والمعمارية وطبقة البيانات (مكتملة)
-- إعداد Tailwind CSS v4.3 عبر `@theme inline` ومتغيرات CSS للثيمين (`dark` افتراضي و`light` "Paper & Ink") مع سكربت pre-paint في `index.html` لمنع وميض الثيم والاتجاه.
-- استضافة الخطوط ذاتياً عبر `@fontsource` (Bricolage Grotesque, Alexandria, Geist, IBM Plex Sans Arabic, JetBrains Mono, Instrument Serif).
-- إعداد `i18next` مع `LocaleProvider` وربط اللغة بالـ URL (`/` للعربية RTL و`/en` للإنجليزية LTR) وتحديث `<html lang dir>` فورياً بدون إعادة تحميل.
-- بناء الهيكل العام (`RootLayout`, `Navbar` المتجاوب مع التمرير، `MobileMenu` مع حصر التركيز وقفل التمرير، `Footer` المبدئي مع توقيع البناء، `ScrollProgress`, `SmoothScroll` بـ Lenis، `PageTransition`, `ScrollManager`, `Section`, `Seo`).
-- بناء طبقة البيانات الكاملة (`createApiClient`, `unwrap`, `ApiError`) مع `mockAdapter` يحاكي جميع مسارات الـ Laravel API (`/settings`, `/home`, `/projects`, `/projects/:slug`, `/technologies`, `/experiences`, `/credentials`, `/services`, `/testimonials`, `/blogs`, `/blogs/categories`, `/blogs/:slug`, `/faqs`, `/stats`, `POST /contact`) وبيانات وهمية ثنائية اللغة.
-- إعداد ESLint وPrettier وVitest وReact Testing Library وكتابة اختبارات المرحلة 1 (الثيم، اللغة والاتجاه، فك الغلاف ومعالجة الأخطاء، ومحول الـ mock والخدمات).
-- **التوليد المسبق (SSG) وتحسين محركات البحث:** إضافة `src/entry-server.jsx` و`scripts/prerender.js` (24 صفحة بلغتين + `404.html` بحالة 404 حقيقية + `sitemap.xml` مع hreflang + `robots.txt`)، مع `vercel.json` (`trailingSlash: false` وتخزين مؤقت دائم للـ assets). العميل يعمل `hydrate` فقط عندما يطابق المسار المولَّد الـ URL الحالي.
-- استبدال `react-helmet-async` بمدير `<head>` خاص (`utils/head.js` + `HeadContext`) يعمل في المتصفح ووقت التوليد، ودعم JSON-LD (`Person` + `WebSite` في الرئيسية).
-- إزالة `i18next-browser-languagedetector`: ترتيب الاكتشاف (URL ← localStorage ← العربية) أصبح في `main.jsx` و`LocaleProvider` فقط، وإنشاء الـ router بعد إعادة كتابة الـ URL (`createAppRouter`) لإصلاح خلل كان يبدأ فيه الـ router بالمسار القديم.
-- `ThemeProvider` عبر `useSyncExternalStore` بقيمة خادم ثابتة (لا hydration mismatch ولا قلب الوضع الفاتح إلى الداكن).
-- تطبيق قرارات المالك: تهجئة **Abdulrahman Abu Eisha** في كل مكان، والصورة `profile-cutout.png`، وCV واحد (`/cv/abdulrahman-abu-eisha-cv.pdf`)، وتعليم البيانات الناقصة بـ `TODO_REAL_DATA` مع `TODO_REAL_DATA.md` و`npm run data:todo`، وجعل `VITE_SITE_URL` الافتراضي هو أصل الإنتاج.
-- توثيق `SEO.md`، واختبارات جديدة: مخرجات التوليد (المحتوى، الـ head، الـ JSON-LD، حالة 404، قائمة المسارات)، وأدوات الـ head ومكوّن `<Seo>`، وhydration الصفحات المولّدة (بما فيها زائر الوضع الفاتح).
-- **البيانات الحقيقية:** البريد والهاتف وواتساب والموقع (القاهرة، حدائق الأهرام) والمنطقة الزمنية `Africa/Cairo` وGitHub وLinkedIn وFacebook، وحذف X نهائياً، وCV في `public/cv/Abdulrahman_Saad_Backend_Engineer_CV.pdf`. والـ `sameAs` في JSON-LD يضم الحسابات فقط (بدون واتساب).
-- إخفاء `credentials` و`testimonials` و`blog` لحين وجود محتوى حقيقي، وتحويل بيانات الخبرات والمشاريع والإحصائيات إلى نماذج واضحة (`Sample ·` و`sample-*` و`Sample Company A/B/C` وأرقام صفرية، ما عدا سنوات الخبرة 4).
-- `npm run data:todo` أصبح يفرّق بين «ناقص ضروري قبل النشر» (يفشل الأمر) و«mock مؤقت لحين الـ API» (للعلم فقط)، ويتحقق من صيغة الصور وأبعادها.
+### Phase 1 — Foundation, Architecture & Data Layer (Completed)
+- Configured Tailwind CSS v4.3 via `@theme inline` and CSS custom properties for both themes (`dark` default and `light` "Paper & Ink") with a pre-paint script in `index.html` preventing theme and direction flicker.
+- Self-hosted all fonts via `@fontsource` (Bricolage Grotesque, Alexandria, Geist, IBM Plex Sans Arabic, JetBrains Mono, Instrument Serif).
+- Configured `i18next` with `LocaleProvider`, binding locale to the URL (`/` for Arabic RTL, `/en` for English LTR) and updating `<html lang dir>` immediately without page reload.
+- Built the application shell (`RootLayout`, scroll-responsive `Navbar`, `MobileMenu` with focus trap and scroll lock, initial `Footer` with build signature, `ScrollProgress`, Lenis `SmoothScroll`, `PageTransition`, `ScrollManager`, `Section`, `Seo`).
+- Built the complete data layer (`createApiClient`, `unwrap`, `ApiError`) with a `mockAdapter` simulating all Laravel API endpoints (`/settings`, `/home`, `/projects`, `/projects/:slug`, `/technologies`, `/experiences`, `/credentials`, `/services`, `/testimonials`, `/blogs`, `/blogs/categories`, `/blogs/:slug`, `/faqs`, `/stats`, `POST /contact`) and bilingual mock data.
+- Set up ESLint, Prettier, Vitest, and React Testing Library, writing Phase 1 tests (theme, locale/direction, envelope unwrapping & error handling, mock adapter & services).
+- **Prerendering (SSG) & SEO:** Added `src/entry-server.jsx` and `scripts/prerender.js` (24 bilingual pages + true-404 `404.html` + `sitemap.xml` with `hreflang` + `robots.txt`), plus `vercel.json` (`trailingSlash: false` and immutable asset caching). Client hydrates only when the prerendered path matches the current URL.
+- Replaced `react-helmet-async` with a custom `<head>` manager (`utils/head.js` + `HeadContext`) working in both browser and prerender, supporting JSON-LD (`Person` + `WebSite` on homepage).
+- Removed `i18next-browser-languagedetector`: detection order (URL → `localStorage` → Arabic) moved solely into `main.jsx` and `LocaleProvider`, and the router is created after URL rewriting (`createAppRouter`) to fix a bug where the router booted with the stale path.
+- Implemented `ThemeProvider` via `useSyncExternalStore` with a fixed server snapshot (no hydration mismatch and no light-to-dark snap).
+- Applied owner decisions: **Abdulrahman Abu Eisha** spelling everywhere, `profile-cutout.png`, single CV (`/cv/abdulrahman-abu-eisha-cv.pdf`), `TODO_REAL_DATA` markers with `TODO_REAL_DATA.md` and `npm run data:todo`, and defaulting `VITE_SITE_URL` to the production origin.
+- Documented `SEO.md` and added tests for prerender outputs (content, head, JSON-LD, 404 status, route list), head utilities & `<Seo>`, and hydration of prerendered pages (including light-mode visitors).
+- **Real data:** Email, phone, WhatsApp, location (Cairo, Hadayek Al-Ahram), timezone `Africa/Cairo`, GitHub, LinkedIn, and Facebook; permanently removed X; placed CV at `public/cv/Abdulrahman_Saad_Backend_Engineer_CV.pdf`. JSON-LD `sameAs` includes social profiles only (excluding WhatsApp).
+- Hid `credentials`, `testimonials`, and `blog` pending real content, and converted experiences, projects, and stats to clearly labeled samples (`Sample ·`, `sample-*`, `Sample Company A/B/C`, and zeroed counts except 4 years of experience).
+- Updated `npm run data:todo` to distinguish between "required before publishing" (fails the command) and "temporary mock until API" (informational only), plus image format and dimension checks.
 
-### المرحلة 6 — الصقل والإغلاق النهائي (مكتملة)
-- **النشر على Vercel (بالقياس):**
-  - الموقع المنشور يخدم الـ CSS والـ JS بنوع صحيح، وملف تحقق جوجل يعمل.
-  - الخلل المقاس: أي ملف `/assets/*` غير موجود كان يرجع `404 text/html` مع `immutable` لسنة كاملة. تبويب من نشر سابق (أو rollback) يطلب chunks لم تعد موجودة، فيُخزَّن الـ 404 ويظهر الـ HTML خاماً.
+### Phase 6 — Polish & Final Sign-Off (Completed)
+- **Vercel deployment (measured):**
+  - Live site serves CSS and JS with correct MIME types, and the Google verification file works.
+  - Measured bug: Any missing `/assets/*` file returned `404 text/html` with a 1-year `immutable` header. A tab left open from a prior deploy (or rollback) requesting superseded chunks would cache the 404 and display raw HTML.
   - `vercel.json`:
-    - `immutable` للملفات المجزّأة فقط، و`max-age=0, must-revalidate` للـ HTML.
-    - headers أمان: nosniff، Referrer-Policy، Permissions-Policy، X-Frame-Options.
-    - `framework: null` و`npm ci`، وبدون أي rewrite شامل (لا soft 404).
-  - إعادة تحميل واحدة محمية عند `vite:preloadError`.
-  - `scripts/verify-dist.js` جزء من `npm run build`، ويفشل البناء لو:
-    - صفحة ناقصة وسوم CSS/JS، أو ملف مذكور فيها غير موجود.
-    - head ناقص أو JSON-LD غير صالح.
-    - الرئيسية `noindex`، أو الـ sitemap فيه رابط غير قابل للفهرسة.
-    - `llms.txt` ناقص، أو ذكر لـ localhost.
-- **السيو:**
-  - title/description للرئيسية من `settings.seo` (59/64 حرفاً، و≈155 للوصف) عبر `<Seo fullTitle>`.
-  - ملخص الـ Hero يذكر المسمى والقاهرة وLaravel/PHP/React طبيعياً، وفقرة صادقة في About عن العمل من القاهرة مع عملاء في مصر والعالم العربي.
-  - `alternate_names` (8 تهجئات) في `alternateName`، وسطر ظاهر "يُكتب الاسم أيضاً" في About.
-  - Person: `address` (القاهرة، EG فقط)، و`areaServed`، و`knowsLanguage`، و`knowsAbout` أوسع، و`description`. ProfessionalService بنفس العنوان المختصر بدل العنوان التفصيلي.
-  - 5 أسئلة FAQ جديدة (المجموع 13)، وأوصاف الخدمات بعبارات البحث الطبيعية (تطوير REST API بـ Laravel، تكامل بوابات الدفع في مصر).
-  - `alt` الصورة = الاسم + المسمى.
-  - `/llms.txt` مولّد من نفس البيانات.
-  - `SEO_KEYWORDS.md` (خريطة الكلمات بالقياس)، و`SEO.md` (خطوات Search Console وقائمة ما بعد النشر وخطة المتابعة).
-  - الدومين المعتمد `https://eng-abdulrahman-abu-eisha.vercel.app`.
-- **الأداء:**
-  - JS الأولي للرئيسية 204.1 ← 169.4 KB:
-    - axios كسول في أول طلب حقيقي.
-    - Lenis كسول.
-    - حذف tailwind-merge.
-    - نصوص اللغة غير النشطة خارج الحزمة.
-  - hydration الأقسام والـ Footer عند الحاجة.
-  - `content-visibility` للأقسام على الموبايل.
-  - إصلاح CLS 0.16 (خانة الساعة في الـ Hero تحجز عرضها الكامل).
-  - `fetchpriority="high"` للصورة (عنصر الـ LCP على الموبايل).
-  - الـ mesh إطار ثابت على اللمس تحت الـ high، والأجهزة اللمسية الضعيفة (≤ 4 أنوية أو ≤ 4GB) أصبحت `low`.
-  - Lighthouse محلياً: موبايل 37–42 ← 47–52، وديسكتوب 70–71 ← 70–82، وCLS 0. الموبايل أقل من 90 بسبب كلفة تخطيط الـ Hero نفسه، والرقم مسجّل كما هو في `SEO.md` §9.
-- **الإتاحة (axe في Chrome، WCAG 2.2 AA + best practices: صفر مخالفات في الثيمين واللغتين):**
-  - `--text-dim` أصبح يحقق 4.5:1 في الثيمين، و`--signal` الفاتح أغمق قليلاً.
-  - الاسم الظاهر داخل الاسم المتاح للشعار وزر اللغة.
-  - الـ carousel بدون قائمة (slides كمجموعات)، والمناطق القابلة للتمرير تأخذ focus.
-  - نقاط الـ carousel بمساحة لمس 24px.
-- **التواصل:** في الإنتاج بدون API يفتح الإرسال واتساب برسالة معبّأة من الحقول (أو البريد)، مع نص واضح قبل الإرسال. في الـ dev يبقى "Mock mode". `data:todo` يفرّق بين relay (موصى به) وmock خالص (مانع).
-- **الاختبارات:**
-  - أقسام Stats وAbout وSkills (لوحة المفاتيح RTL) وExperience وProjects وServices وTestimonials وFooter.
-  - relay التواصل، و`llms.txt`، و`verify-dist`.
-  - head كل صفحة مولّدة (title فريد، description، canonical، hreflang، JSON-LD صالح، الرئيسية indexable)، وحقول Person الجديدة.
-- **التوثيق:** README جديد بالإنجليزية (التشغيل، المتغيرات، البنية، النشر، ربط الـ API).
+    - `immutable` for hashed asset files only, and `max-age=0, must-revalidate` for HTML.
+    - Security headers: `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`.
+    - `framework: null`, `npm ci`, and no catch-all rewrite (no soft 404s).
+  - Single guarded reload on `vite:preloadError`.
+  - `scripts/verify-dist.js` runs as part of `npm run build` and fails the build if:
+    - Any page is missing CSS/JS tags or references a nonexistent file.
+    - Head metadata is incomplete or JSON-LD is invalid.
+    - The homepage is `noindex`, or the sitemap contains a non-indexable URL.
+    - `llms.txt` is missing, or `localhost` appears anywhere in output.
+- **SEO:**
+  - Homepage title/description sourced from `settings.seo` (59/64 chars for title, ≈155 chars for description) via `<Seo fullTitle>`.
+  - Hero summary naturally mentions role, Cairo, and Laravel/PHP/React; About includes an honest paragraph about working from Cairo with clients across Egypt and the Arab world.
+  - `alternate_names` (8 spelling variants) in `alternateName`, plus a visible `"يُكتب الاسم أيضاً"` ("Also spelled") line in About.
+  - `Person`: `address` (Cairo, EG only), `areaServed`, `knowsLanguage`, broader `knowsAbout`, and `description`. `ProfessionalService` uses the same concise address rather than a street-level address.
+  - 5 new FAQs (13 total), and service descriptions written with natural search phrases (`"تطوير REST API بـ Laravel"` [Laravel REST API development], `"تكامل بوابات الدفع في مصر"` [payment gateway integration in Egypt]).
+  - Portrait `alt` = name + role title.
+  - `/llms.txt` generated from the same data source.
+  - `SEO_KEYWORDS.md` (measured keyword map) and `SEO.md` (Search Console steps, post-launch checklist, and monitoring plan).
+  - Canonical domain set to `https://eng-abdulrahman-abu-eisha.vercel.app`.
+- **Performance:**
+  - Homepage initial JS `204.1 → 169.4 KB`:
+    - Lazy-loaded `axios` on first real request.
+    - Lazy-loaded Lenis.
+    - Removed `tailwind-merge`.
+    - Excluded inactive locale strings from initial bundle.
+  - On-demand hydration for sections and Footer.
+  - `content-visibility` for sections on mobile.
+  - Fixed `0.16` CLS (Hero clock slot reserves its full width).
+  - `fetchpriority="high"` on the portrait (mobile LCP element).
+  - Static mesh frame on touch devices below `high` tier; low-spec touch devices (≤ 4 cores or ≤ 4GB RAM) classified as `low`.
+  - Local Lighthouse: mobile `37–42 → 47–52`, desktop `70–71 → 70–82`, CLS `0`. Mobile stays below 90 due to Hero layout cost itself, recorded transparently in `SEO.md` §9.
+- **Accessibility (axe in Chrome, WCAG 2.2 AA + best practices: zero violations across both themes and both languages):**
+  - `--text-dim` now meets `4.5:1` contrast in both themes, and light-mode `--signal` is slightly darker.
+  - Visible text included inside the accessible name of the logo and language switcher.
+  - Carousel avoids list semantics (slides as groups), and scrollable regions are focusable.
+  - Carousel pagination dots have a `24px` touch target.
+- **Contact:** In production without an API, submitting opens WhatsApp with a pre-filled message from the form fields (or email), with clear disclosure beforehand. In dev, it stays in `"Mock mode"`. `data:todo` distinguishes relay (recommended) from pure mock (blocking).
+- **Tests:**
+  - Stats, About, Skills (RTL keyboard navigation), Experience, Projects, Services, Testimonials, and Footer sections.
+  - Contact relay, `llms.txt`, and `verify-dist`.
+  - Head validation for every prerendered page (unique title, description, canonical, `hreflang`, valid JSON-LD, indexable homepage) and the new `Person` fields.
+- **Documentation:** New English `README` (setup, env vars, architecture, deployment, API integration).
 
-### المرحلة 5 — Testimonials وBlog وFAQ وContact وFooter (مكتملة، والمدونة حُذفت لاحقاً)
-- **الرحلة:** محطات جديدة `review` (Testimonials) و`docs` (Blog) و`man` (FAQ) و`request` (Contact)، و`response` أصبحت محطة داخلية على قنوات الرد في نهاية Contact. hubs جديدة في الـ mesh ومشاهد إضاءة، والـ Navbar والـ Route Trace يتبعانها تلقائياً.
-- **الإظهار:** `testimonials` و`blog` ظاهران بمحتوى نموذجي معلَّم (`is_sample`)، و`credentials` مخفي.
-- **Testimonials ← REVIEW ("Code Review"):** كل توصية مراجعة Pull Request (✓ approved these changes) برأس PR يجمع المراجعين والفحوصات من البيانات. الـ director يشغّل الفحوصات مع التمرير ويقلب الحالة إلى Approved. carousel: صف scroll-snap مولّد مسبقاً، ثم embla كسول مع autoplay يتوقف عند hover/focus وخارج الشاشة.
-- **Blog ← DOCS ("Changelog"):** فهرس تحريري بعناوين ضخمة تمتلئ بالحبر مع التمرير، ومعاينة صورة تتبع المؤشر (ديسكتوب وماوس فقط)، وفلتر بالتصنيف في الـ URL. صفحة المقال: 68ch، TOC ثابت يعلّم العنوان الحالي، شريط تقدم القراءة، وقت القراءة، كود Shiki بتبويب اسم الملف وزر نسخ، ومقالات ذات صلة. 3 مقالات نموذجية (Idempotency في الدفع، Queues في Laravel، Core Web Vitals) بغلافات SVG من `npm run visuals`.
-- **FAQ ← MAN ("man faq"):** صفحة man (NAME / SYNOPSIS / DESCRIPTION) و8 أسئلة صادقة بدون أسعار أو مدد أو وعود بالترتيب، و`<details name="faq">`، وسطر pager بأسلوب `less` يتحدث مع التمرير.
-- **Contact ← REQUEST BUILDER ثم RESPONSE 201:** عنوان حركي بالكلمات، والمسار الذي قطعه الطلب، ثم نموذج (react-hook-form + zod، والأخطاء مفاتيح i18n) بجانبه معاينة حية لـ `POST /contact`. الزر يصير شريط تقدم، ثم `201 Created` أو `500 — Retry` أو أخطاء 422 على الحقول. honeypot، ومنع إرسال نفس الطلب مرتين، ورفض HTML. في وضع الـ mock يظهر "Mock mode: not delivered" بوضوح. القنوات المباشرة (بريد، واتساب، هاتف) و`ls ~/socials` من settings الحقيقية.
-- **Footer ← BUILD SIGNATURE:** اسم ضخم بحدود فقط يمتلئ عند الوصول إليه، وخريطة موقع للأقسام الظاهرة فقط، والساعة المحلية (Africa/Cairo)، والسوشيال، و`v{version} · commit {hash}`، وCEO of iCode Tech. أصبح chunk كسولاً.
-- **SEO:** `FAQPage` في JSON-LD الرئيسية، و`BlogPosting` + `BreadcrumbList` للمقالات الحقيقية فقط، وبدون Review JSON-LD (توصيات ذاتية ونماذج). المقالات النموذجية وصفحة `/blog` (وكل مقالاتها نماذج) `noindex` وخارج الـ sitemap.
-- **data:todo:** أي قسم ظاهر بمحتوى `is_sample`، ونموذج التواصل على الـ mock في الإنتاج، أصبحا ضمن "Required before publishing".
-- **الأداء:** الـ JS الأولي 192.9 ← 192.7 KB (الـ Footer الكسول عوّض الزيادة). Shiki وDOMPurify وembla وreact-hook-form وzod كلها في chunks كسولة، وShiki لا يُحمَّل في المتصفح لأي مقال مولّد مسبقاً.
-- **اختبارات جديدة:** مسار المقال (التعقيم، المعرّفات، Shiki)، مخطط التواصل، تدفق النموذج (201 وملاحظة الـ mock و422 و500)، الـ FAQ (سؤال واحد مفتوح)، مخرجات التوليد (الأقسام والـ footer والمقال وFAQPage وصفحة /blog)، وhydration مقال مولّد.
+### Phase 5 — Testimonials, Blog, FAQ, Contact & Footer (Completed; Blog Later Removed)
+- **Journey:** Added stations `review` (Testimonials), `docs` (Blog), `man` (FAQ), and `request` (Contact); `response` became an inner station on the reply channels at the end of Contact. New mesh hubs and lighting scenes; Navbar and Route Trace adapt automatically.
+- **Visibility:** `testimonials` and `blog` shown with `is_sample`-flagged placeholder content; `credentials` stayed hidden.
+- **Testimonials → REVIEW ("Code Review"):** Each testimonial styled as a Pull Request review (`✓ approved these changes`) with a PR header aggregating reviewers and checks from data. The director runs checks on scroll and flips status to Approved. Carousel: prerendered `scroll-snap` row upgraded to lazy `embla` with autoplay pausing on hover/focus and offscreen.
+- **Blog → DOCS ("Changelog"):** Editorial index with oversized titles that fill with ink on scroll, pointer-following cover preview (desktop mouse only), and URL category filter. Article page: `68ch` measure, sticky TOC highlighting the active heading, reading progress bar, reading time, Shiki code blocks with filename tabs and copy buttons, and related posts. 3 sample articles (Payment Idempotency, Laravel Queues, Core Web Vitals) with SVG covers generated via `npm run visuals`.
+- **FAQ → MAN ("man faq"):** Man-page structure (`NAME` / `SYNOPSIS` / `DESCRIPTION`) with 8 honest Q&As (no prices, timelines, or ranking promises), `<details name="faq">`, and a `less`-style pager line updating on scroll.
+- **Contact → REQUEST BUILDER then RESPONSE 201:** Word-by-word kinetic heading, the route trace the request traveled, and a form (`react-hook-form` + `zod`, with i18n error keys) alongside a live `POST /contact` preview. Submit button turns into a progress bar, resolving to `201 Created`, `500 — Retry`, or field-level `422` errors. Includes honeypot, duplicate-submission prevention, and HTML rejection. Mock mode clearly displays `"Mock mode: not delivered"`. Direct channels (email, WhatsApp, phone) and `ls ~/socials` driven by real settings.
+- **Footer → BUILD SIGNATURE:** Oversized outlined name that fills upon arrival, sitemap listing visible sections only, local clock (`Africa/Cairo`), social links, `v{version} · commit {hash}`, and CEO of iCode Tech. Converted to a lazy chunk.
+- **SEO:** `FAQPage` in homepage JSON-LD, `BlogPosting` + `BreadcrumbList` for real articles only, and no `Review` JSON-LD (self-hosted/sample testimonials). Sample posts and `/blog` (when all posts are samples) marked `noindex` and excluded from the sitemap.
+- **`data:todo`:** Any visible section with `is_sample` content and a mock-backed production contact form moved into "Required before publishing".
+- **Performance:** Initial JS `192.9 → 192.7 KB` (lazy Footer offset additions). Shiki, DOMPurify, `embla`, `react-hook-form`, and `zod` all live in lazy chunks, and Shiki is never loaded in the browser for prerendered articles.
+- **New tests:** Article pipeline (sanitization, heading IDs, Shiki), contact schema, form submission flow (`201`, mock notice, `422`, `500`), FAQ (single open item), prerender outputs (sections, footer, article, `FAQPage`, `/blog`), and prerendered article hydration.
 
-### المرحلة 4 — Projects وServices (مكتملة، بانتظار المراجعة البصرية)
-- **Projects ← DATABASE ("Cinematic Case Files"):**
-  - قائمة بعرض الشاشة وكروت متناوبة الاتجاه، وكل مشروع `<article>` كامل في الـ HTML (رقم الصف، المفتاح، النوع، السنة، الدور، التقنيات، المقاييس).
-  - hover بالماوس فقط: كشف clip-path من موضع المؤشر لشاشة ثانية مع قراءة SQL للمقاييس، والمؤشر يصير قرص "View/عرض".
-  - الفلترة بالنوع والتقنية في الـ URL (`?type=&tech=`)، تُطبَّق بعد الـ hydration فقط، وسطر الـ SQL يُعاد كتابته حسب الفلتر، والنتيجة تُعلَن بـ `aria-live`. الدخول والخروج بـ AnimatePresence والانزلاق بـ `useFlip`.
-  - الـ director: كل سجل "يُقرأ من القرص" (خط مسح وclip-path مع التمرير)، وparallax للصورة والرقم الضخم، ومؤشر الاستعلام (نقطة Ember) على عمود الفهرس.
-  - الموبايل: deck أفقي بالسحب (scroll-snap) مع عدّاد وشريط تقدم.
-- **Case Study:** الغلاف يتمدد ليصير رأس الصفحة بـ View Transitions (`useCaseNavigation`، والستارة تتنحى عبر `state.viewTransition`)، ثم Request/Response، ثم مخطط معماري SVG مبني من البيانات (`lib/architecture`) مع قرارات ADR تضيء أجزاءه مع القراءة، ثم التقنيات، والتحديات كـ incidents محلولة، والمقاييس الوصفية، ومعرض بـ lightbox (`<dialog>`، الأسهم تتبع اتجاه القراءة، Home/End، Esc، وإرجاع التركيز)، والروابط، والمشاريع ذات الصلة، و"Next case →" ضخم يمتلئ مع التمرير.
-- **Services ← ENDPOINTS ("API Contracts"):** 14 خدمة في 5 مجموعات بأسلوب `php artisan route:list`. كل خدمة `<details>` أصلي (يعمل بدون JS)، وفتحه يكشف `200 OK` وجسم JSON مبني من عناصر حقيقية (القيم نص، والترقيم مخفي عن قارئ الشاشة). spotlight على الحدود يتبع الماوس، وانجراف ذاتي على اللمس. الـ director: خط مسح يسجّل المسارات (الـ method يضيء) ورسم الـ leaders، وفهرس المجموعات يعلّم المجموعة الحالية.
-- **البيانات:** 3 مشاريع نموذجية (SaaS متعدد المستأجرين، مخزون ونقاط بيع، API توصيل لحظي) بعلم `is_sample`، وشاشات SVG مولّدة بـ `npm run visuals`. الخدمات بمجموعاتها من `GET /services` (`group` كائن).
-- **الرحلة:** محطة `endpoints` جديدة على قسم Services، مع hub في الـ mesh ومشهد إضاءة، وتظهر في الـ Route Trace والـ Navbar تلقائياً.
-- **SEO:** `ProfessionalService` + `OfferCatalog` بالخدمات في JSON-LD الرئيسية، و`CreativeWork`/`SoftwareSourceCode` + `BreadcrumbList` للمشاريع الحقيقية فقط. المشاريع النموذجية `noindex` وخارج الـ sitemap. `<Seo status>` هو مصدر حالة الـ prerender.
-- **الأداء:** الأقسام والصفحة والـ directors كلها كسولة. الـ JS الأولي 192.4 ← 192.9 KB (الزيادة: محطة الرحلة ومنطق الستارة)، والنصوص الجديدة في bundle كسول، والـ SVG packets في المخطط تتوقف خارج الشاشة.
-- **اختبارات جديدة:** architecture، filters، contract، structured-data (المشاريع)، lightbox بالكيبورد (LTR وRTL)، مخرجات التوليد (noindex للنماذج، الخدمات والمشاريع نصاً، الـ sitemap)، وhydration رابط مفلتر.
+### Phase 4 — Projects & Services (Completed, Pending Visual Review)
+- **Projects → DATABASE ("Cinematic Case Files"):**
+  - Full-width list with alternating card orientation; every project is a complete `<article>` in HTML (row number, key, type, year, role, tech stack, metrics).
+  - Mouse-only hover: pointer-origin `clip-path` reveal of a second screen with a SQL metrics readout, and cursor turns into a `"View/عرض"` disc.
+  - Type and technology filtering synced to URL (`?type=&tech=`), applied post-hydration only, rewriting the SQL query line and announcing results via `aria-live`. Enter/exit via `AnimatePresence` and sibling sliding via `useFlip`.
+  - Director: each record "reads from disk" (scanline + scroll-driven `clip-path`), parallax on image and oversized index number, and a query cursor (Ember dot) along the index rail.
+  - Mobile: horizontal swipeable deck (`scroll-snap`) with counter and progress bar.
+- **Case Study:** Cover expands into the page header via View Transitions (`useCaseNavigation`, with the curtain stepping aside via `state.viewTransition`), followed by Request/Response, a data-driven SVG architecture diagram (`lib/architecture`) whose nodes light up as ADR decisions are read, tech stack, challenges styled as resolved incidents, descriptive metrics, a gallery with lightbox (`<dialog>`, reading-direction arrows, Home/End, `Esc`, focus restore), links, related projects, and an oversized `"Next case →"` link that fills on scroll.
+- **Services → ENDPOINTS ("API Contracts"):** 14 services across 5 groups styled after `php artisan route:list`. Each service is a native `<details>` (works without JS); opening reveals `200 OK` and a JSON body built from semantic elements (values are real text, punctuation hidden from screen readers). Pointer-following border spotlight on mouse, autonomous drift on touch. Director: scanline registers routes (methods light up), draws dot leaders, and updates the active group in the index.
+- **Data:** 3 sample projects (Multi-tenant SaaS, Inventory & POS, Real-time Delivery API) flagged `is_sample`, with SVG screens generated via `npm run visuals`. Services with their groups come from `GET /services` (`group` object).
+- **Journey:** New `endpoints` station on Services with a mesh hub and lighting scene, appearing automatically in Route Trace and Navbar.
+- **SEO:** `ProfessionalService` + `OfferCatalog` of services in homepage JSON-LD, and `CreativeWork`/`SoftwareSourceCode` + `BreadcrumbList` for real projects only. Sample projects are `noindex` and excluded from the sitemap. `<Seo status>` is the prerender status source.
+- **Performance:** Sections, page, and directors are all lazy. Initial JS `192.4 → 192.9 KB` (delta: journey station and curtain logic), new copy in a lazy bundle, and SVG packets in the architecture diagram pause offscreen.
+- **New tests:** Architecture diagram, filters, contracts, structured data (projects), keyboard lightbox (LTR & RTL), prerender output (`noindex` for samples, full text of services and projects, sitemap), and hydration of a filtered URL.
 
-### المرحلة 3 — Stats وAbout وSkills وExperience (مكتملة، بانتظار المراجعة البصرية)
-- **Stats ← Observability (محطة tap):**
-  - لوحة bento غير متماثلة بأسلوب Grafana.
-  - odometer لكل رقم على حدة، والرقم الحقيقي نص في الـ HTML والبكرات زخرفية.
-  - سلسلة sparkline متدرجة صادقة (خطوة لكل سنة).
-  - لوحة صحة من بيانات حقيقية (الإتاحة والمنطقة الزمنية).
-  - مسح "query refresh" مع التمرير.
-  - القيم الصفرية أو الـ sample تظهر كلوحة "No data"، ولا تظهر كرقم أبداً.
-- **About ← AUTH:**
-  - بوابة sticky تتحقق من الـ token حرفاً حرفاً، ثم يفتح القفل وتنفتح الأبواب على الترحيب.
-  - README تحريري: الاقتباس serif كـ `h2`، وسطر `whoami` بالمسمى الثانوي "CEO of iCode Tech" (`settings.general.company`).
-  - النص يتضح كلمة كلمة مع التمرير.
-  - بطاقة كود PHP 8.3 حقيقية مولّدة من البيانات (readonly وenum وconstructor promotion)، وسطرها المضاء يتزامن مع الفقرة المقروءة (فقرة الاختبارات تضيء `->test()`)، وعلى الموبايل تصير شريطاً sticky مضغوطاً.
-- **Skills ← SERVICES:**
-  - التبويبات هي مصدر الحقيقة: WAI-ARIA tabs مع roving tabindex وأسهم معكوسة في RTL، وكل اللوحات وكل المهارات نص في الـ HTML.
-  - على الديسكتوب: constellation (نواة و5 مدارات، والحجم والسطوع = الإتقان)، والاختيار يضيء المدار ويخفت الباقي، وتمرير المؤشر يربط العقدة بسطرها.
-  - إقلاع "الخدمات تبدأ" مع التمرير، وميل للمؤشر حتى 6°.
-  - على الموبايل: شريط تبويبات قابل للسحب ولوحات تتبدل بالسحب (pointer events بدون `domMax`).
-- **Experience ← QUEUE:**
-  - `git log --graph`: كل دور commit بـ hash ثابت، وفرعه اسم الشركة، وtag الدور، والإنجازات أسطر diff (+).
-  - العمل الحر فرع ينشق ثم يندمج (merge commit في الأعلى ما دام مستمراً).
-  - الرسم يُكتب مع التمرير، ونقطة HEAD (الطلب) تسافر على `main`، والرسم معكوس في RTL.
-- **الرحلة:** محطة `observability` (tap) مع hub في الـ mesh ومشهد إضاءة. الـ Navbar يعلّم محطة الطلب الحالية (`aria-current="location"`).
-- **SEO:** JSON-LD أصبح `ProfilePage` + `Person` (`jobTitle` بالمسميين و`worksFor` iCode Tech) + `WebSite`.
-- **البنية:** الأقسام chunks كسولة، و`SectionFx`، و`useDirector`، و`sections.css`.
-- **اختبارات جديدة:** metrics، profile-code، constellation، git-log، الرحلة، والـ JSON-LD.
+### Phase 3 — Stats, About, Skills & Experience (Completed, Pending Visual Review)
+- **Stats → Observability (tap station):**
+  - Asymmetric Grafana-style bento dashboard.
+  - Per-digit odometer where the true figure is real HTML text and spinning reels are decorative.
+  - Truthful stepped sparkline series (one step per year).
+  - Health panel backed by real data (availability and timezone).
+  - Scroll-driven "query refresh" sweep.
+  - Zero or sample values render as a `"No data"` panel, never as a fake number.
+- **About → AUTH:**
+  - Sticky gate validates the token character by character, then unlocks and opens the doors onto the greeting.
+  - Editorial README: serif quote as `h2`, plus a `whoami` line carrying the secondary title `"CEO of iCode Tech"` (`settings.general.company`).
+  - Copy sharpens word by word on scroll.
+  - Real data-generated PHP 8.3 code card (`readonly`, `enum`, constructor promotion) whose highlighted line syncs with the paragraph currently being read (the testing paragraph highlights `->test()`), collapsing into a compact sticky bar on mobile.
+- **Skills → SERVICES:**
+  - Tabs are the source of truth: WAI-ARIA tabs with roving `tabindex` and RTL-reversed arrow keys; all panels and all skills are real text in the HTML.
+  - Desktop: constellation (core + 5 orbits where size and brightness represent proficiency); selecting an orbit illuminates it and dims the rest; hovering links each node to its list row.
+  - "Services starting" boot reveal on scroll, with pointer tilt up to 6°.
+  - Mobile: scrollable tab strip and swipeable panels (pointer events, without `domMax`).
+- **Experience → QUEUE:**
+  - `git log --graph`: each role is a commit with a deterministic hash, company as branch, role as tag, and achievements as diff (`+`) lines.
+  - Freelance work branches out and merges back (merge commit at the top while ongoing).
+  - Graph draws in on scroll, the `HEAD` (request) dot travels along `main`, and the graph mirrors in RTL.
+- **Journey:** Added `observability` (tap) station with mesh hub and lighting scene. Navbar highlights the current request station (`aria-current="location"`).
+- **SEO:** JSON-LD upgraded to `ProfilePage` + `Person` (`jobTitle` with both titles and `worksFor` iCode Tech) + `WebSite`.
+- **Architecture:** Lazy section chunks, `SectionFx`, `useDirector`, and `sections.css`.
+- **New tests:** Metrics, profile-code, constellation, git-log, journey, and JSON-LD.
 
-### المرحلة 2 — Intro وHero والطبقات العامة (مكتملة، بانتظار المراجعة البصرية)
-- **الفكرة المركزية "The Visitor Is The Request":**
-  - المحطات في `config/journey.js`.
-  - `journey-store` يتتبع موضع الطلب من الـ DOM.
-  - الأقسام تحمل `data-station` و`data-station-anchor`.
+### Phase 2 — Intro, Hero & Global Layers (Completed, Pending Visual Review)
+- **Core concept — "The Visitor Is The Request":**
+  - Stations defined in `config/journey.js`.
+  - `journey-store` tracks request position from the DOM.
+  - Sections carry `data-station` and `data-station-anchor`.
 - **Boot Sequence:**
-  - terminal يُكتب بإيقاع بشري، وعدّاد مرتبط بجاهزية حقيقية، وخط Ember، وشق كاميرا بالـ clip-path.
-  - تسليم متصل لأنيميشن الاسم.
-  - Skip وEsc، وsessionStorage، ونسخة تقليل حركة (تلاشٍ 400ms).
-  - غطاء CSS قبل React مع failsafe.
-- **Hero "The Architect's Core":**
-  - الاسم بطبقات عمق (الرأس أمام السطر الأول، والسطر الثاني بحدود SVG نظيفة أمام الجسم).
-  - فك تشفير بالرموز للإنجليزي، وكشف بالكلمة للعربي.
-  - سطر الدور المتبدّل، والحالة مع الساعة المحلية، وCTAs مغناطيسية.
-  - Monolith Portal: حلقات blueprint، وrim light، ومسح نقطي يتحول للصورة، وعدسة x-ray، وtilt وparallax بطبقات.
-  - Terminal حقيقي بأوامر من البيانات والأمر السري `php artisan down` (انهيار متتالٍ ثم إعادة تشغيل بموجة Ion).
-  - شريطان حيّان: سجل الخدمات، وtelemetry حقيقية للزيارة.
-- **Service Mesh:** Canvas2D على مستوى الصفحة الرئيسية.
-  - الـ Gateway خلف الصورة، والكاميرا تتبع الطلب بين المحطات.
-  - دورة REST مرسومة (Ember ذهاباً وIon إياباً)، وتفاعل مع المؤشر، ونقرة تطلق دفعة طلبات.
-  - حارس FPS، وملف خفيف للموبايل، وإطار ثابت لتقليل الحركة والأجهزة الضعيفة.
-- **مشهد التمرير المثبّت "البوابة تقبل الطلب"** على الديسكتوب، وparallax خفيف على الموبايل.
-- **الطبقات العامة:**
-  - `BackgroundLayer`: إضاءة تتغير مع المحطة ومع وقت الزائر، و`AmbientField` (WebGL خام) على الأجهزة القوية فقط.
-  - `RouteTrace` بدل ScrollProgress.
-  - مؤشر مخصص بأثر طلب يتلاشى.
-  - ستارة انتقال Ember.
-  - صوت اختياري مطفأ افتراضياً.
-- **خط الصور (`npm run images`، sharp):** AVIF/WebP، واكتشاف الشفافية والرأس، وحبيبات grain حتمية، وVite plugin يعيد التوليد تلقائياً.
-- **الأداء:**
-  - GSAP والـ mesh والـ WebGL والمؤشر والـ Intro في chunks كسولة.
-  - ميزات motion أصبحت غير متزامنة.
-  - `modulepreload` لـ chunk الصفحة و`preload` لخط الاسم في الصفحات المولّدة.
-  - `npm run size` يقيس الحزمة الأولية.
-- **الجودة:**
-  - `useDeviceTier` و`useHydrated`/`useIdleReady`، و`VITE_FX`.
-  - اختبارات جديدة: مفسّر الـ Terminal، والـ mesh، والرحلة، وتصنيف الجهاز، وتقدم الـ Intro، ووجود محتوى الـ Hero كاملاً في الـ HTML المولّد.
-  - `data:todo` أضاف فئة «موصى به، غير مانع».
-- **البيانات:**
-  - `cv_url` يشير إلى `public/cv/Abdulrahman_abu_eisha_CV.pdf` بعد إعادة تسمية المالك للملف.
-  - الصورة المفرغة الجديدة (PNG شفاف) أصبحت في وضع `cutout`.
+  - Human-cadence typing terminal, readiness-driven progress counter, Ember beam, and `clip-path` camera split.
+  - Seamless handoff to the Hero name animation.
+  - Skip button and `Esc`, `sessionStorage` gating, and reduced-motion variant (400ms fade).
+  - Pre-React CSS cover with failsafe.
+- **Hero — "The Architect's Core":**
+  - Depth-layered name (head in front of Line 1, Line 2 with clean SVG outline in front of torso).
+  - Glyph scramble reveal for English, word-level reveal for Arabic.
+  - Rotating role line, live status with local clock, and magnetic CTAs.
+  - Monolith Portal: blueprint rings, rim light, halftone scan resolving into the portrait, x-ray lens, tilt, and layered parallax.
+  - Real Terminal with data-driven commands and hidden `php artisan down` (cascading outage followed by an Ion-wave reboot).
+  - Two live marquees: service registry and real session telemetry.
+- **Service Mesh:** Homepage-level Canvas2D layer.
+  - Gateway behind the portrait, with camera tracking the request across stations.
+  - Rendered REST cycle (Ember outbound, Ion return), pointer interaction, and click-to-burst request waves.
+  - FPS guard, lightweight mobile profile, and static frame for reduced motion and low-tier devices.
+- **Pinned scroll scene "The Gateway Accepts the Request"** on desktop, with lightweight parallax on mobile.
+- **Global layers:**
+  - `BackgroundLayer`: lighting shifts per station and visitor time of day, plus `AmbientField` (raw WebGL) on high-tier devices only.
+  - `RouteTrace` replacing `ScrollProgress`.
+  - Custom cursor with fading request trail.
+  - Ember page-transition curtain.
+  - Optional sound, off by default.
+- **Image pipeline (`npm run images`, sharp):** AVIF/WebP generation, alpha & head detection, deterministic grain texture, and Vite plugin for automatic regeneration.
+- **Performance:**
+  - GSAP, mesh, WebGL, cursor, and Intro split into lazy chunks.
+  - Motion features loaded asynchronously.
+  - `modulepreload` for page chunk and `preload` for the display font in prerendered HTML.
+  - `npm run size` measures the initial bundle.
+- **Quality:**
+  - `useDeviceTier`, `useHydrated`/`useIdleReady`, and `VITE_FX`.
+  - New tests: Terminal interpreter, mesh, journey, device tiering, Intro progression, and full Hero content in prerendered HTML.
+  - `data:todo` added a "recommended, non-blocking" category.
+- **Data:**
+  - `cv_url` updated to `public/cv/Abdulrahman_abu_eisha_CV.pdf` after owner renamed the file.
+  - New cutout portrait (transparent PNG) enabled `cutout` mode.
